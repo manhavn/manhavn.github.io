@@ -29,6 +29,12 @@
  sudo service ssh restart
 ```
 
+- Ubuntu CLI install docker-ce (server): install-docker-ubuntu.sh
+
+```shell
+ curl -fsSL https://manhavn.github.io/SHELL-SCRIPTS/install-docker-ubuntu.sh | bash
+```
+
 - Create VPN (server): wireguard.sh
 
 ```shell
