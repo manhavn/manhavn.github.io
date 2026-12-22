@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/assets/cat-BGq1YR5u.svg" />
+    <title>blockbucket · manhavn</title>
+    <script>document.documentElement.classList.toggle('night', localStorage.getItem('theme') === 'dark')</script>
+    <script type="module" crossorigin src="/assets/guide-D1KZPG4D.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-wMinxHhO.js">
+    <link rel="stylesheet" crossorigin href="/assets/guide-D28MeNiu.css">
+  </head>
+  <body id="top">
+    <header><div class="shell">
+      <a class="logo" href="/"><img src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2022%2018'%20shape-rendering='crispEdges'%3e%3cpath%20fill='%23251b44'%20d='M2%201h3v1h2v2h8V2h2V1h3v7h1v2h1v4h-2v2h-3v1H5v-1H2v-2H0v-4h1V8h1z'/%3e%3cpath%20fill='%239468fc'%20d='M3%203h2v1h1v1h10V4h1V3h2v6h1v5h-2v1H4v-1H2V9h1z'/%3e%3cpath%20fill='%23c3a2ff'%20d='M3%208h1V6h14v2h1v5H3z'/%3e%3cpath%20fill='%23251b44'%20d='M5%208h2v4H5zm10%200h2v4h-2zm-6%203h1v1h2v-1h1v2H9z'/%3e%3cpath%20fill='%23ff95bc'%20d='M3%2012h2v1H3zm14%200h2v1h-2zM4%204h1v2H4zm13%200h1v2h-1z'/%3e%3c/svg%3e" alt="" width="36" />manhavn</a>
+      <a href="/#projects">← Projects</a>
+      <button class="theme" aria-label="Toggle dark mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/></svg></button>
+    </div></header>
+    <main class="shell">
+      <div class="cover"><span>manhavn / Guides</span><h1>blockbucket</h1><a href="https://github.com/manhavn/blockbucket">View on GitHub ↗</a></div>
+      <div class="layout">
+        <aside><nav><strong>On this page</strong><a href="#section-1">blockbucket</a><a href="#section-2">Install</a><a href="#section-3">Quick start</a><a href="#section-4">Batch write (set_many)</a><a href="#section-5">Listing &amp; pagination</a><a href="#section-6">find_next(key, limit, only_after_key)</a><a href="#section-7">delete_to(key, also_delete_the_found_block)</a><a href="#section-8">list_lock_delete(limit)</a><a href="#section-9">Behavior notes</a><a href="#section-10">Test</a><a href="#section-11">DEMO queue app</a></nav><details><summary>All guides</summary><a href="/vite-vue-embed/">Embedding Vue with Vite</a><a href="/dashboard-react-app/">Shopify dashboard with React</a><a href="/dashboard-vue-app/">Vue dashboard with TypeScript</a><a href="/get-shopify-shop-app-access-token/">Shopify app access tokens</a><a href="/MACOS-CONFIG-SHELL/">macOS shell configuration</a><a href="/SHELL-SCRIPTS/">Shell scripts</a><a href="/linux-fstab-feature/">Linux mounts and setup</a><a href="/ASUS-B560-PRIME-PLUS-HACKINTOSH-SEQUOIA/">ASUS B560 · macOS Sequoia</a><a href="/DELL-Precision-5540-TAHOE-OC-1.0.6/">Dell Precision 5540 · macOS Tahoe</a><a href="/guides/tcptotcpgo/">tcptotcpgo</a><a href="/guides/blockbucket/" aria-current="page">blockbucket</a><a href="/guides/quick-deploy/">quick-deploy</a><a href="/guides/tcptotcp/">tcptotcp</a><a href="/guides/blockbucketgo/">blockbucketgo</a><a href="/guides/otp2fa/">otp2fa</a></details></aside>
+        <article><h2 id="section-1">blockbucket</h2>
+<p><strong>blockbucket</strong> is a tiny file-backed key-value bucket (binary <code>Vec&lt;u8&gt;</code> key/value) with simple operations:</p>
+<ul>
+<li><code>set</code> / <code>get</code> / <code>delete</code></li>
+<li><code>set_many</code></li>
+<li><code>list</code> / <code>list_next</code> (pagination)</li>
+<li><code>find_next</code></li>
+<li><code>delete_to</code></li>
+<li><code>list_lock_delete</code> (queue-like pop)</li>
+</ul>
+<p>Storage is backed by a <strong>single file</strong> (example: <code>data.db</code>).</p>
+<blockquote>
+<p>⚠️ Note: This crate is intentionally simple.
+It is not a transactional database and does not guarantee crash-safety or durability guarantees like a real DB.</p>
+</blockquote>
+<hr>
+<h2 id="section-2">Install</h2>
+<div class="snippet"><div class="toolbar">bash<button type="button">Copy</button></div><pre><code> cargo add blockbucket
+</code></pre></div><p>Or:</p>
+<div class="snippet"><div class="toolbar">toml<button type="button">Copy</button></div><pre><code><span class="hljs-section">[dependencies]</span>
+<span class="hljs-attr">blockbucket</span> = <span class="hljs-string">&quot;0.2.8&quot;</span>
+</code></pre></div><hr>
+<h2 id="section-3">Quick start</h2>
+<div class="snippet"><div class="toolbar">rust<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">use</span> blockbucket::{Bucket, Trait};
+
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">main</span>() <span class="hljs-punctuation">-&gt;</span> std::io::<span class="hljs-type">Result</span>&lt;()&gt; {
+    <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">bucket</span> = Bucket::<span class="hljs-title function_ invoke__">new</span>(<span class="hljs-string">&quot;data.db&quot;</span>.<span class="hljs-title function_ invoke__">to_string</span>())?;
+
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">key</span> = <span class="hljs-string">b&quot;test-key-001&quot;</span>.<span class="hljs-title function_ invoke__">to_vec</span>();
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">value</span> = <span class="hljs-string">b&quot;hello blockbucket&quot;</span>.<span class="hljs-title function_ invoke__">to_vec</span>();
+
+    bucket.<span class="hljs-title function_ invoke__">set</span>(key.<span class="hljs-title function_ invoke__">clone</span>(), value.<span class="hljs-title function_ invoke__">clone</span>())?;
+
+    <span class="hljs-keyword">let</span> (k, v) = bucket.<span class="hljs-title function_ invoke__">get</span>(key.<span class="hljs-title function_ invoke__">clone</span>());
+    <span class="hljs-built_in">assert_eq!</span>(k, key);
+    <span class="hljs-built_in">assert_eq!</span>(v, value);
+
+    bucket.<span class="hljs-title function_ invoke__">delete</span>(key)?;
+    <span class="hljs-title function_ invoke__">Ok</span>(())
+}
+</code></pre></div><hr>
+<h2 id="section-4">Batch write (set_many)</h2>
+<div class="snippet"><div class="toolbar">rust<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">use</span> blockbucket::{Bucket, Trait};
+
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">main</span>() <span class="hljs-punctuation">-&gt;</span> std::io::<span class="hljs-type">Result</span>&lt;()&gt; {
+    <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">bucket</span> = Bucket::<span class="hljs-title function_ invoke__">new</span>(<span class="hljs-string">&quot;data.db&quot;</span>.<span class="hljs-title function_ invoke__">to_string</span>())?;
+
+    <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">items</span> = <span class="hljs-type">Vec</span>::<span class="hljs-title function_ invoke__">new</span>();
+    <span class="hljs-keyword">for</span> <span class="hljs-variable">i</span> <span class="hljs-keyword">in</span> <span class="hljs-number">0</span>..<span class="hljs-number">10</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">key</span> = <span class="hljs-built_in">format!</span>(<span class="hljs-string">&quot;k{:02}&quot;</span>, i).<span class="hljs-title function_ invoke__">into_bytes</span>();
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">value</span> = <span class="hljs-built_in">format!</span>(<span class="hljs-string">&quot;value-{}&quot;</span>, i).<span class="hljs-title function_ invoke__">into_bytes</span>();
+        items.<span class="hljs-title function_ invoke__">push</span>((key, value));
+    }
+
+    bucket.<span class="hljs-title function_ invoke__">set_many</span>(items)?;
+    <span class="hljs-title function_ invoke__">Ok</span>(())
+}
+</code></pre></div><hr>
+<h2 id="section-5">Listing &amp; pagination</h2>
+<p>list(limit)</p>
+<div class="snippet"><div class="toolbar">rust<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">use</span> blockbucket::{Bucket, Trait};
+
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">main</span>() {
+    <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">bucket</span> = Bucket::<span class="hljs-title function_ invoke__">new</span>(<span class="hljs-string">&quot;data.db&quot;</span>.<span class="hljs-title function_ invoke__">to_string</span>()).<span class="hljs-title function_ invoke__">unwrap</span>();
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">rows</span> = bucket.<span class="hljs-title function_ invoke__">list</span>(<span class="hljs-number">10</span>);
+    <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;rows={}&quot;</span>, rows.<span class="hljs-title function_ invoke__">len</span>());
+}
+</code></pre></div><p>list_next(limit, skip)</p>
+<div class="snippet"><div class="toolbar">rust<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">use</span> blockbucket::{Bucket, Trait};
+
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">main</span>() {
+    <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">bucket</span> = Bucket::<span class="hljs-title function_ invoke__">new</span>(<span class="hljs-string">&quot;data.db&quot;</span>.<span class="hljs-title function_ invoke__">to_string</span>()).<span class="hljs-title function_ invoke__">unwrap</span>();
+
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">page1</span> = bucket.<span class="hljs-title function_ invoke__">list_next</span>(<span class="hljs-number">10</span>, <span class="hljs-number">0</span>);
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">page2</span> = bucket.<span class="hljs-title function_ invoke__">list_next</span>(<span class="hljs-number">10</span>, <span class="hljs-number">10</span>);
+
+    <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;page1={}, page2={}&quot;</span>, page1.<span class="hljs-title function_ invoke__">len</span>(), page2.<span class="hljs-title function_ invoke__">len</span>());
+}
+</code></pre></div><hr>
+<h2 id="section-6">find_next(key, limit, only_after_key)</h2>
+<p>Find a window of items around a given key:</p>
+<ul>
+<li><code>only_after_key = false</code>: include the found key</li>
+<li><code>only_after_key = true</code>: return items after the found key</li>
+</ul>
+<div class="snippet"><div class="toolbar">rust<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">use</span> blockbucket::{Bucket, Trait};
+
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">main</span>() {
+    <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">bucket</span> = Bucket::<span class="hljs-title function_ invoke__">new</span>(<span class="hljs-string">&quot;data.db&quot;</span>.<span class="hljs-title function_ invoke__">to_string</span>()).<span class="hljs-title function_ invoke__">unwrap</span>();
+
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">rows</span> = bucket.<span class="hljs-title function_ invoke__">find_next</span>(<span class="hljs-string">b&quot;test-key-001&quot;</span>.<span class="hljs-title function_ invoke__">to_vec</span>(), <span class="hljs-number">10</span>, <span class="hljs-literal">false</span>);
+    <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;found={}&quot;</span>, rows.<span class="hljs-title function_ invoke__">len</span>());
+}
+</code></pre></div><hr>
+<h2 id="section-7">delete_to(key, also_delete_the_found_block)</h2>
+<p>Delete items up to a key:</p>
+<ul>
+<li><code>also_delete_the_found_block = true</code>: include the key block itself</li>
+<li><code>also_delete_the_found_block = false</code>: keep the found key and delete items before it</li>
+</ul>
+<div class="snippet"><div class="toolbar">rust<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">use</span> blockbucket::{Bucket, Trait};
+
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">main</span>() <span class="hljs-punctuation">-&gt;</span> std::io::<span class="hljs-type">Result</span>&lt;()&gt; {
+    <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">bucket</span> = Bucket::<span class="hljs-title function_ invoke__">new</span>(<span class="hljs-string">&quot;data.db&quot;</span>.<span class="hljs-title function_ invoke__">to_string</span>())?;
+    bucket.<span class="hljs-title function_ invoke__">delete_to</span>(<span class="hljs-string">b&quot;test-key-001&quot;</span>.<span class="hljs-title function_ invoke__">to_vec</span>(), <span class="hljs-literal">true</span>)?;
+    <span class="hljs-title function_ invoke__">Ok</span>(())
+}
+</code></pre></div><hr>
+<h2 id="section-8">list_lock_delete(limit)</h2>
+<p>Queue-like behavior: read up to <code>limit</code> items and delete them.</p>
+<div class="snippet"><div class="toolbar">rust<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">use</span> blockbucket::{Bucket, Trait};
+
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">main</span>() <span class="hljs-punctuation">-&gt;</span> std::io::<span class="hljs-type">Result</span>&lt;()&gt; {
+    <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">bucket</span> = Bucket::<span class="hljs-title function_ invoke__">new</span>(<span class="hljs-string">&quot;data.db&quot;</span>.<span class="hljs-title function_ invoke__">to_string</span>())?;
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">popped</span> = bucket.<span class="hljs-title function_ invoke__">list_lock_delete</span>(<span class="hljs-number">10</span>)?;
+    <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;popped={}&quot;</span>, popped.<span class="hljs-title function_ invoke__">len</span>());
+    <span class="hljs-title function_ invoke__">Ok</span>(())
+}
+</code></pre></div><hr>
+<h2 id="section-9">Behavior notes</h2>
+<ul>
+<li><code>get(key)</code> returns <code>(Vec::new(), Vec::new())</code> when key is not found.</li>
+<li>Keys and values are stored as raw bytes.</li>
+<li>Operations are file-backed (single file).</li>
+</ul>
+<hr>
+<h2 id="section-10">Test</h2>
+<p><code>test.rs</code></p>
+<div class="snippet"><div class="toolbar">rust<button type="button">Copy</button></div><pre><code><span class="hljs-meta">#[cfg(test)]</span>
+<span class="hljs-keyword">mod</span> tests {
+    <span class="hljs-keyword">use</span> blockbucket::{Bucket, Trait};
+    <span class="hljs-keyword">use</span> std::fs;
+
+    <span class="hljs-meta">#[test]</span>
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">test_all</span>() {
+        <span class="hljs-title function_ invoke__">set_data</span>();
+        <span class="hljs-title function_ invoke__">get_data</span>();
+        <span class="hljs-title function_ invoke__">delete_data</span>();
+        <span class="hljs-title function_ invoke__">set_many_data</span>();
+        <span class="hljs-title function_ invoke__">list_data</span>();
+        <span class="hljs-title function_ invoke__">list_next_data</span>();
+        <span class="hljs-title function_ invoke__">find_next_data</span>();
+        <span class="hljs-title function_ invoke__">delete_to_data</span>();
+        <span class="hljs-title function_ invoke__">delete_bucket</span>();
+    }
+
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">set_data</span>() {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">file_path</span> = <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-string">&quot;data.db&quot;</span>);
+        <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">bucket</span> = Bucket::<span class="hljs-title function_ invoke__">new</span>(file_path).<span class="hljs-title function_ invoke__">unwrap</span>();
+
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">test_key</span>: <span class="hljs-type">Vec</span>&lt;<span class="hljs-type">u8</span>&gt; = <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-string">&quot;test-key-001-99999999999999&quot;</span>).<span class="hljs-title function_ invoke__">into_bytes</span>();
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">test_value</span>: <span class="hljs-type">Vec</span>&lt;<span class="hljs-type">u8</span>&gt; = <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-string">&quot;test data value: 0123456789 abcdefgh&quot;</span>).<span class="hljs-title function_ invoke__">into_bytes</span>();
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">error</span> = bucket.<span class="hljs-title function_ invoke__">set</span>(test_key, test_value).<span class="hljs-title function_ invoke__">is_err</span>();
+
+        <span class="hljs-built_in">assert_eq!</span>(error, <span class="hljs-literal">false</span>);
+    }
+
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">get_data</span>() {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">file_path</span> = <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-string">&quot;data.db&quot;</span>);
+        <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">bucket</span> = Bucket::<span class="hljs-title function_ invoke__">new</span>(file_path).<span class="hljs-title function_ invoke__">unwrap</span>();
+
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">test_key</span>: <span class="hljs-type">Vec</span>&lt;<span class="hljs-type">u8</span>&gt; = <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-string">&quot;test-key-001-99999999999999&quot;</span>).<span class="hljs-title function_ invoke__">into_bytes</span>();
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">test_value</span>: <span class="hljs-type">Vec</span>&lt;<span class="hljs-type">u8</span>&gt; = <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-string">&quot;test data value: 0123456789 abcdefgh&quot;</span>).<span class="hljs-title function_ invoke__">into_bytes</span>();
+        <span class="hljs-keyword">let</span> (key_block, value_block) = bucket.<span class="hljs-title function_ invoke__">get</span>(test_key.<span class="hljs-title function_ invoke__">clone</span>());
+
+        <span class="hljs-built_in">assert_eq!</span>(test_key, key_block);
+        <span class="hljs-built_in">assert_eq!</span>(test_value, value_block);
+    }
+
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">delete_data</span>() {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">file_path</span> = <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-string">&quot;data.db&quot;</span>);
+        <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">bucket</span> = Bucket::<span class="hljs-title function_ invoke__">new</span>(file_path).<span class="hljs-title function_ invoke__">unwrap</span>();
+
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">test_key</span>: <span class="hljs-type">Vec</span>&lt;<span class="hljs-type">u8</span>&gt; = <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-string">&quot;test-key-001-99999999999999&quot;</span>).<span class="hljs-title function_ invoke__">into_bytes</span>();
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">error</span> = bucket.<span class="hljs-title function_ invoke__">delete</span>(test_key).<span class="hljs-title function_ invoke__">is_err</span>();
+
+        <span class="hljs-built_in">assert_eq!</span>(error, <span class="hljs-literal">false</span>);
+    }
+
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">set_many_data</span>() {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">file_path</span> = <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-string">&quot;data.db&quot;</span>);
+        <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">bucket</span> = Bucket::<span class="hljs-title function_ invoke__">new</span>(file_path).<span class="hljs-title function_ invoke__">unwrap</span>();
+
+        <span class="hljs-comment">// let test_key: Vec&lt;u8&gt; = String::from(&quot;test-key-001-99999999999999&quot;).into_bytes();</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">test_value</span>: <span class="hljs-type">Vec</span>&lt;<span class="hljs-type">u8</span>&gt; = <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-string">&quot;test data value: 0123456789 abcdefgh&quot;</span>).<span class="hljs-title function_ invoke__">into_bytes</span>();
+
+        <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">list_data</span>: <span class="hljs-type">Vec</span>&lt;(<span class="hljs-type">Vec</span>&lt;<span class="hljs-type">u8</span>&gt;, <span class="hljs-type">Vec</span>&lt;<span class="hljs-type">u8</span>&gt;)&gt; = <span class="hljs-type">Vec</span>::<span class="hljs-title function_ invoke__">new</span>();
+        <span class="hljs-keyword">for</span> <span class="hljs-variable">i</span> <span class="hljs-keyword">in</span> <span class="hljs-number">0</span>..<span class="hljs-number">10</span> {
+            <span class="hljs-keyword">let</span> <span class="hljs-variable">test_key</span> = <span class="hljs-built_in">format!</span>(<span class="hljs-string">&quot;test-key-00{}-99999999999999&quot;</span>, i).<span class="hljs-title function_ invoke__">into_bytes</span>();
+            list_data.<span class="hljs-title function_ invoke__">push</span>((test_key, test_value.<span class="hljs-title function_ invoke__">clone</span>()));
+        }
+
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">error</span> = bucket.<span class="hljs-title function_ invoke__">set_many</span>(list_data).<span class="hljs-title function_ invoke__">is_err</span>();
+
+        <span class="hljs-built_in">assert_eq!</span>(error, <span class="hljs-literal">false</span>);
+    }
+
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">list_data</span>() {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">file_path</span> = <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-string">&quot;data.db&quot;</span>);
+        <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">bucket</span> = Bucket::<span class="hljs-title function_ invoke__">new</span>(file_path).<span class="hljs-title function_ invoke__">unwrap</span>();
+
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">limit</span> = <span class="hljs-number">10u8</span>;
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">list_block</span> = bucket.<span class="hljs-title function_ invoke__">list</span>(limit);
+
+        <span class="hljs-built_in">assert_eq!</span>(list_block.<span class="hljs-title function_ invoke__">len</span>() &gt; <span class="hljs-number">0</span>, <span class="hljs-literal">true</span>);
+    }
+
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">list_next_data</span>() {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">file_path</span> = <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-string">&quot;data.db&quot;</span>);
+        <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">bucket</span> = Bucket::<span class="hljs-title function_ invoke__">new</span>(file_path).<span class="hljs-title function_ invoke__">unwrap</span>();
+
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">limit</span> = <span class="hljs-number">10u8</span>;
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">skip</span> = <span class="hljs-number">0usize</span>;
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">list_block</span> = bucket.<span class="hljs-title function_ invoke__">list_next</span>(limit, skip);
+
+        <span class="hljs-built_in">assert_eq!</span>(list_block.<span class="hljs-title function_ invoke__">len</span>() &gt; <span class="hljs-number">0</span>, <span class="hljs-literal">true</span>);
+    }
+
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">find_next_data</span>() {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">file_path</span> = <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-string">&quot;data.db&quot;</span>);
+        <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">bucket</span> = Bucket::<span class="hljs-title function_ invoke__">new</span>(file_path).<span class="hljs-title function_ invoke__">unwrap</span>();
+
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">test_key</span>: <span class="hljs-type">Vec</span>&lt;<span class="hljs-type">u8</span>&gt; = <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-string">&quot;test-key-001-99999999999999&quot;</span>).<span class="hljs-title function_ invoke__">into_bytes</span>();
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">limit</span> = <span class="hljs-number">10u8</span>;
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">only_after_key</span> = <span class="hljs-literal">false</span>;
+        <span class="hljs-comment">// let only_after_key = true;</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">list_block</span> = bucket.<span class="hljs-title function_ invoke__">find_next</span>(test_key, limit, only_after_key);
+
+        <span class="hljs-built_in">assert_eq!</span>(list_block.<span class="hljs-title function_ invoke__">len</span>() &gt; <span class="hljs-number">0</span>, <span class="hljs-literal">true</span>);
+    }
+
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">delete_to_data</span>() {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">file_path</span> = <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-string">&quot;data.db&quot;</span>);
+        <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">bucket</span> = Bucket::<span class="hljs-title function_ invoke__">new</span>(file_path).<span class="hljs-title function_ invoke__">unwrap</span>();
+
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">test_key</span>: <span class="hljs-type">Vec</span>&lt;<span class="hljs-type">u8</span>&gt; = <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-string">&quot;test-key-001-99999999999999&quot;</span>).<span class="hljs-title function_ invoke__">into_bytes</span>();
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">also_delete_the_found_block</span> = <span class="hljs-literal">true</span>;
+        <span class="hljs-comment">// let also_delete_the_found_block = false;</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">error</span> = bucket
+            .<span class="hljs-title function_ invoke__">delete_to</span>(test_key, also_delete_the_found_block)
+            .<span class="hljs-title function_ invoke__">is_err</span>();
+
+        <span class="hljs-built_in">assert_eq!</span>(error, <span class="hljs-literal">false</span>);
+    }
+
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">delete_bucket</span>() {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">file_path</span> = <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-string">&quot;data.db&quot;</span>);
+        fs::<span class="hljs-title function_ invoke__">remove_file</span>(file_path).<span class="hljs-title function_ invoke__">unwrap</span>()
+    }
+}
+</code></pre></div><hr>
+<h2 id="section-11">DEMO queue app</h2>
+<div class="snippet"><div class="toolbar">rust<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">use</span> blockbucket::{Bucket, Trait};
+<span class="hljs-keyword">use</span> std::time::{Duration, Instant};
+<span class="hljs-keyword">use</span> std::{fs, thread};
+
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">main</span>() {
+    thread::<span class="hljs-title function_ invoke__">spawn</span>(|| {
+        <span class="hljs-keyword">loop</span> {
+            <span class="hljs-title function_ invoke__">add_queue</span>();
+            thread::<span class="hljs-title function_ invoke__">sleep</span>(Duration::<span class="hljs-title function_ invoke__">from_secs</span>(<span class="hljs-number">20</span>));
+        }
+    });
+
+    <span class="hljs-keyword">loop</span> {
+        <span class="hljs-title function_ invoke__">run_queue</span>();
+        thread::<span class="hljs-title function_ invoke__">sleep</span>(Duration::<span class="hljs-title function_ invoke__">from_secs</span>(<span class="hljs-number">2</span>));
+    }
+}
+
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">add_queue</span>() {
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">file_path</span> = <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-string">&quot;data.db&quot;</span>);
+    <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">bucket</span> = Bucket::<span class="hljs-title function_ invoke__">new</span>(file_path.<span class="hljs-title function_ invoke__">clone</span>()).<span class="hljs-title function_ invoke__">unwrap</span>();
+
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">time_md5</span> = md5::<span class="hljs-title function_ invoke__">compute</span>(<span class="hljs-built_in">format!</span>(<span class="hljs-string">&quot;{:?}&quot;</span>, Instant::<span class="hljs-title function_ invoke__">now</span>().<span class="hljs-title function_ invoke__">to_owned</span>()));
+    <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">list_data</span>: <span class="hljs-type">Vec</span>&lt;(<span class="hljs-type">Vec</span>&lt;<span class="hljs-type">u8</span>&gt;, <span class="hljs-type">Vec</span>&lt;<span class="hljs-type">u8</span>&gt;)&gt; = <span class="hljs-type">Vec</span>::<span class="hljs-title function_ invoke__">new</span>();
+
+    <span class="hljs-keyword">for</span> <span class="hljs-variable">i</span> <span class="hljs-keyword">in</span> <span class="hljs-number">0</span>..<span class="hljs-number">10</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">test_key</span> = <span class="hljs-built_in">format!</span>(<span class="hljs-string">&quot;test-key-{}-{:x}&quot;</span>, i, time_md5).<span class="hljs-title function_ invoke__">into_bytes</span>();
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">test_data</span> = <span class="hljs-built_in">format!</span>(<span class="hljs-string">&quot;test-data-{}-{:x}&quot;</span>, i, time_md5).<span class="hljs-title function_ invoke__">into_bytes</span>();
+        list_data.<span class="hljs-title function_ invoke__">push</span>((test_key, test_data.<span class="hljs-title function_ invoke__">clone</span>()));
+    }
+
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">error</span> = bucket.<span class="hljs-title function_ invoke__">set_many</span>(list_data).<span class="hljs-title function_ invoke__">is_err</span>();
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">bucket_size</span> = <span class="hljs-keyword">match</span> fs::<span class="hljs-title function_ invoke__">metadata</span>(file_path) {
+        <span class="hljs-title function_ invoke__">Ok</span>(metadata) =&gt; metadata.<span class="hljs-title function_ invoke__">len</span>(),
+        <span class="hljs-title function_ invoke__">Err</span>(_) =&gt; <span class="hljs-number">0</span>,
+    };
+
+    <span class="hljs-built_in">println!</span>(
+        <span class="hljs-string">&quot;Queue added {}, Bucket file size {} bytes&quot;</span>,
+        error == <span class="hljs-literal">false</span>,
+        bucket_size
+    );
+}
+
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">run_queue</span>() {
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">file_path</span> = <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-string">&quot;data.db&quot;</span>);
+    <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">bucket</span> = Bucket::<span class="hljs-title function_ invoke__">new</span>(file_path.<span class="hljs-title function_ invoke__">clone</span>()).<span class="hljs-title function_ invoke__">unwrap</span>();
+
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">limit</span> = <span class="hljs-number">3u8</span>;
+    <span class="hljs-comment">// let list_block = bucket.list(limit);</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">list_block</span> = bucket.<span class="hljs-title function_ invoke__">list_lock_delete</span>(limit).<span class="hljs-title function_ invoke__">unwrap</span>();
+
+    <span class="hljs-comment">// let mut end_key: Vec&lt;u8&gt; = Vec::new();</span>
+    <span class="hljs-keyword">for</span> (k, v) <span class="hljs-keyword">in</span> list_block {
+        <span class="hljs-comment">// end_key = k.clone();</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">key</span> = <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">from_utf8</span>(k).<span class="hljs-title function_ invoke__">unwrap</span>();
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">value</span> = <span class="hljs-type">String</span>::<span class="hljs-title function_ invoke__">from_utf8</span>(v).<span class="hljs-title function_ invoke__">unwrap</span>();
+
+        <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;{:?} ==&gt; {:?}&quot;</span>, key, value);
+        thread::<span class="hljs-title function_ invoke__">sleep</span>(Duration::<span class="hljs-title function_ invoke__">from_millis</span>(<span class="hljs-number">500</span>));
+    }
+    <span class="hljs-comment">// bucket.delete_to(end_key, true).unwrap();</span>
+
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">bucket_size</span> = <span class="hljs-keyword">match</span> fs::<span class="hljs-title function_ invoke__">metadata</span>(file_path) {
+        <span class="hljs-title function_ invoke__">Ok</span>(metadata) =&gt; metadata.<span class="hljs-title function_ invoke__">len</span>(),
+        <span class="hljs-title function_ invoke__">Err</span>(_) =&gt; <span class="hljs-number">0</span>,
+    };
+    <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;Bucket file size {} bytes&quot;</span>, bucket_size);
+}
+</code></pre></div></article>
+      </div>
+      <footer><a href="/#projects">← Back to projects</a><a href="#top">Back to top ↑</a></footer>
+    </main>
+  </body>
+</html>

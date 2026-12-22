@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/assets/cat-BGq1YR5u.svg" />
+    <title>tcptotcpgo · manhavn</title>
+    <script>document.documentElement.classList.toggle('night', localStorage.getItem('theme') === 'dark')</script>
+    <script type="module" crossorigin src="/assets/guide-D1KZPG4D.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-wMinxHhO.js">
+    <link rel="stylesheet" crossorigin href="/assets/guide-D28MeNiu.css">
+  </head>
+  <body id="top">
+    <header><div class="shell">
+      <a class="logo" href="/"><img src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2022%2018'%20shape-rendering='crispEdges'%3e%3cpath%20fill='%23251b44'%20d='M2%201h3v1h2v2h8V2h2V1h3v7h1v2h1v4h-2v2h-3v1H5v-1H2v-2H0v-4h1V8h1z'/%3e%3cpath%20fill='%239468fc'%20d='M3%203h2v1h1v1h10V4h1V3h2v6h1v5h-2v1H4v-1H2V9h1z'/%3e%3cpath%20fill='%23c3a2ff'%20d='M3%208h1V6h14v2h1v5H3z'/%3e%3cpath%20fill='%23251b44'%20d='M5%208h2v4H5zm10%200h2v4h-2zm-6%203h1v1h2v-1h1v2H9z'/%3e%3cpath%20fill='%23ff95bc'%20d='M3%2012h2v1H3zm14%200h2v1h-2zM4%204h1v2H4zm13%200h1v2h-1z'/%3e%3c/svg%3e" alt="" width="36" />manhavn</a>
+      <a href="/#projects">← Projects</a>
+      <button class="theme" aria-label="Toggle dark mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/></svg></button>
+    </div></header>
+    <main class="shell">
+      <div class="cover"><span>manhavn / Guides</span><h1>tcptotcpgo</h1><a href="https://github.com/manhavn/tcptotcpgo">View on GitHub ↗</a></div>
+      <div class="layout">
+        <aside><nav><strong>On this page</strong><a href="#section-1">tcptotcpgo</a><a href="#section-2">✅ Install</a><a href="#section-3">✅ API</a><a href="#section-4">Parameters</a><a href="#section-5">✅ Full Example (Same logic as repo README)</a><a href="#section-6">Notes</a></nav><details><summary>All guides</summary><a href="/vite-vue-embed/">Embedding Vue with Vite</a><a href="/dashboard-react-app/">Shopify dashboard with React</a><a href="/dashboard-vue-app/">Vue dashboard with TypeScript</a><a href="/get-shopify-shop-app-access-token/">Shopify app access tokens</a><a href="/MACOS-CONFIG-SHELL/">macOS shell configuration</a><a href="/SHELL-SCRIPTS/">Shell scripts</a><a href="/linux-fstab-feature/">Linux mounts and setup</a><a href="/ASUS-B560-PRIME-PLUS-HACKINTOSH-SEQUOIA/">ASUS B560 · macOS Sequoia</a><a href="/DELL-Precision-5540-TAHOE-OC-1.0.6/">Dell Precision 5540 · macOS Tahoe</a><a href="/guides/tcptotcpgo/" aria-current="page">tcptotcpgo</a><a href="/guides/blockbucket/">blockbucket</a><a href="/guides/quick-deploy/">quick-deploy</a><a href="/guides/tcptotcp/">tcptotcp</a><a href="/guides/blockbucketgo/">blockbucketgo</a><a href="/guides/otp2fa/">otp2fa</a></details></aside>
+        <article><h2 id="section-1">tcptotcpgo</h2>
+<p>Go package: <a href="https://pkg.go.dev/github.com/manhavn/tcptotcpgo">https://pkg.go.dev/github.com/manhavn/tcptotcpgo</a><br>
+GitHub: <a href="https://github.com/manhavn/tcptotcpgo">https://github.com/manhavn/tcptotcpgo</a></p>
+<p><code>tcptotcpgo</code> is a simple <strong>TCP ↔ TCP streaming connector</strong> written in Go.</p>
+<p>It is designed for cases where you already have <strong>two established <code>net.TCPConn</code> connections</strong>
+and you want to <strong>bridge them together</strong>, forwarding bytes in both directions
+until one side disconnects.</p>
+<p>This library can be used to build:</p>
+<ul>
+<li>TCP relay apps</li>
+<li>TCP tunnel chains (multi-step forwarding)</li>
+<li>Socket bridges between a client-side stream and a server-side stream</li>
+<li>Debug/traffic bridging tools</li>
+</ul>
+<hr>
+<h2 id="section-2">✅ Install</h2>
+<div class="snippet"><div class="toolbar">bash<button type="button">Copy</button></div><pre><code>go get github.com/manhavn/tcptotcpgo
+</code></pre></div><h2 id="section-3">✅ API</h2>
+<div class="snippet"><div class="toolbar">go<button type="button">Copy</button></div><pre><code><span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">Connect</span><span class="hljs-params">(streamServer *net.TCPConn, streamApp *net.TCPConn, rateCheckSeconds <span class="hljs-type">uint8</span>, keepAliveDelayTimeSeconds <span class="hljs-type">uint64</span>)</span></span>
+</code></pre></div><h3 id="section-4">Parameters</h3>
+<ul>
+<li><code>streamServer</code>: TCP connection on the &quot;server / listener&quot; side</li>
+<li><code>streamApp</code>: TCP connection on the &quot;target / application&quot; side</li>
+<li><code>rateCheckSeconds</code>: how often the internal loop checks state / rate (seconds)</li>
+<li><code>keepAliveDelayTimeSeconds</code>: keep-alive delay (seconds)</li>
+</ul>
+<p>Example keep-alive for &lt;b&gt;2 hours&lt;/b&gt;:</p>
+<div class="snippet"><div class="toolbar">go<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">var</span> keepAliveDelayTimeSeconds <span class="hljs-type">uint64</span> = <span class="hljs-number">7_200</span> <span class="hljs-comment">// 60s * 60m * 2h = 7200s</span>
+</code></pre></div><hr>
+<h2 id="section-5">✅ Full Example (Same logic as repo README)</h2>
+<p>This example bridges:</p>
+<ul>
+<li><code>google.com:80</code> &lt;-&gt; <code>0.0.0.0:9000</code></li>
+</ul>
+<p>So you can open in browser:</p>
+<blockquote>
+<p><a href="http://localhost:9000">http://localhost:9000</a></p>
+</blockquote>
+<blockquote>
+<p>Note: Use Firefox or Zen Browser (not Chromium-based) for this test case.</p>
+</blockquote>
+<div class="snippet"><div class="toolbar">go<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">package</span> main
+
+<span class="hljs-keyword">import</span> (
+	<span class="hljs-string">&quot;fmt&quot;</span>
+	<span class="hljs-string">&quot;net&quot;</span>
+	<span class="hljs-string">&quot;time&quot;</span>
+
+	<span class="hljs-string">&quot;github.com/manhavn/tcptotcpgo&quot;</span>
+)
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span> {
+	<span class="hljs-keyword">var</span> rateCheckSeconds <span class="hljs-type">uint8</span> = <span class="hljs-number">5</span>
+	<span class="hljs-keyword">var</span> keepAliveDelayTimeSeconds <span class="hljs-type">uint64</span> = <span class="hljs-number">7_200</span> <span class="hljs-comment">// waiting 2 hours { 60s * 60p * 2h = 7200s }</span>
+
+	<span class="hljs-comment">// TCP App Connect: Remote &lt;-&gt; Server ( google.com:80 &lt;-&gt; 0.0.0.0:9000 )</span>
+	<span class="hljs-keyword">go</span> <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">()</span></span> {
+		time.Sleep(<span class="hljs-number">2</span> * time.Second)
+
+		fmt.Println(
+			<span class="hljs-string">&quot;Test open URL from Firefox or Zen Browser (not Chromium, Chrome): http://localhost:9000&quot;</span>,
+		)
+
+		streamServer, err := net.DialTCP(
+			<span class="hljs-string">&quot;tcp&quot;</span>,
+			&amp;net.TCPAddr{IP: net.IPv4zero, Port: <span class="hljs-number">0</span>},
+			&amp;net.TCPAddr{IP: net.IPv4zero, Port: <span class="hljs-number">9000</span>},
+		)
+		<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+			fmt.Println(err)
+			<span class="hljs-keyword">return</span>
+		}
+
+		addrApp, err := net.ResolveTCPAddr(<span class="hljs-string">&quot;tcp&quot;</span>, <span class="hljs-string">&quot;google.com:80&quot;</span>)
+		<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+			fmt.Println(err)
+			<span class="hljs-keyword">return</span>
+		}
+
+		streamApp, err := net.DialTCP(
+			<span class="hljs-string">&quot;tcp&quot;</span>,
+			&amp;net.TCPAddr{IP: net.IPv4zero, Port: <span class="hljs-number">0</span>},
+			addrApp,
+		)
+		<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+			fmt.Println(err)
+			<span class="hljs-keyword">return</span>
+		}
+
+		fmt.Println(<span class="hljs-string">&quot;Starting connect to stream server&quot;</span>)
+
+		tcptotcpgo.Connect(streamServer, streamApp, rateCheckSeconds, keepAliveDelayTimeSeconds)
+
+		fmt.Println(<span class="hljs-string">&quot;Stop stream&quot;</span>)
+	}()
+
+	<span class="hljs-comment">// Create TCP Server Listener: 0.0.0.0:9000</span>
+	<span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">()</span></span> {
+		streamServer, err := net.ListenTCP(<span class="hljs-string">&quot;tcp&quot;</span>, &amp;net.TCPAddr{IP: net.IPv4zero, Port: <span class="hljs-number">9000</span>})
+		<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+			fmt.Println(err)
+			<span class="hljs-keyword">return</span>
+		}
+
+		<span class="hljs-keyword">var</span> tmpStream *net.TCPConn
+
+		<span class="hljs-keyword">for</span> {
+			accept, err := streamServer.AcceptTCP()
+			<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+				<span class="hljs-keyword">break</span>
+			}
+
+			<span class="hljs-keyword">if</span> tmpStream != <span class="hljs-literal">nil</span> {
+				<span class="hljs-keyword">go</span> tcptotcpgo.Connect(accept, tmpStream, rateCheckSeconds, keepAliveDelayTimeSeconds)
+			} <span class="hljs-keyword">else</span> {
+				tmpStream = accept
+			}
+		}
+	}()
+}
+</code></pre></div><hr>
+<h2 id="section-6">Notes</h2>
+<ul>
+<li>This package does &lt;b&gt;not&lt;/b&gt; create listeners or dial targets automatically.
+You must create/manage TCP connections yourself using <code>net.DialTCP()</code> and <code>net.ListenTCP()</code>.</li>
+<li>Works best for building relay pipelines where each stage is responsible for its own socket lifecycle.</li>
+</ul>
+</article>
+      </div>
+      <footer><a href="/#projects">← Back to projects</a><a href="#top">Back to top ↑</a></footer>
+    </main>
+  </body>
+</html>

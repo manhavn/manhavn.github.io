@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/assets/cat-BGq1YR5u.svg" />
+    <title>tcptotcp · manhavn</title>
+    <script>document.documentElement.classList.toggle('night', localStorage.getItem('theme') === 'dark')</script>
+    <script type="module" crossorigin src="/assets/guide-D1KZPG4D.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-wMinxHhO.js">
+    <link rel="stylesheet" crossorigin href="/assets/guide-D28MeNiu.css">
+  </head>
+  <body id="top">
+    <header><div class="shell">
+      <a class="logo" href="/"><img src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2022%2018'%20shape-rendering='crispEdges'%3e%3cpath%20fill='%23251b44'%20d='M2%201h3v1h2v2h8V2h2V1h3v7h1v2h1v4h-2v2h-3v1H5v-1H2v-2H0v-4h1V8h1z'/%3e%3cpath%20fill='%239468fc'%20d='M3%203h2v1h1v1h10V4h1V3h2v6h1v5h-2v1H4v-1H2V9h1z'/%3e%3cpath%20fill='%23c3a2ff'%20d='M3%208h1V6h14v2h1v5H3z'/%3e%3cpath%20fill='%23251b44'%20d='M5%208h2v4H5zm10%200h2v4h-2zm-6%203h1v1h2v-1h1v2H9z'/%3e%3cpath%20fill='%23ff95bc'%20d='M3%2012h2v1H3zm14%200h2v1h-2zM4%204h1v2H4zm13%200h1v2h-1z'/%3e%3c/svg%3e" alt="" width="36" />manhavn</a>
+      <a href="/#projects">← Projects</a>
+      <button class="theme" aria-label="Toggle dark mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/></svg></button>
+    </div></header>
+    <main class="shell">
+      <div class="cover"><span>manhavn / Guides</span><h1>tcptotcp</h1><a href="https://github.com/manhavn/tcptotcp">View on GitHub ↗</a></div>
+      <div class="layout">
+        <aside><nav><strong>On this page</strong><a href="#section-1">tcptotcp</a><a href="#section-2">Install</a><a href="#section-3">Quick start (local forwarder)</a><a href="#section-4">Traffic-based idle timeout (not TCP keepalive)</a><a href="#section-5">Test</a></nav><details><summary>All guides</summary><a href="/vite-vue-embed/">Embedding Vue with Vite</a><a href="/dashboard-react-app/">Shopify dashboard with React</a><a href="/dashboard-vue-app/">Vue dashboard with TypeScript</a><a href="/get-shopify-shop-app-access-token/">Shopify app access tokens</a><a href="/MACOS-CONFIG-SHELL/">macOS shell configuration</a><a href="/SHELL-SCRIPTS/">Shell scripts</a><a href="/linux-fstab-feature/">Linux mounts and setup</a><a href="/ASUS-B560-PRIME-PLUS-HACKINTOSH-SEQUOIA/">ASUS B560 · macOS Sequoia</a><a href="/DELL-Precision-5540-TAHOE-OC-1.0.6/">Dell Precision 5540 · macOS Tahoe</a><a href="/guides/tcptotcpgo/">tcptotcpgo</a><a href="/guides/blockbucket/">blockbucket</a><a href="/guides/quick-deploy/">quick-deploy</a><a href="/guides/tcptotcp/" aria-current="page">tcptotcp</a><a href="/guides/blockbucketgo/">blockbucketgo</a><a href="/guides/otp2fa/">otp2fa</a></details></aside>
+        <article><h2 id="section-1">tcptotcp</h2>
+<p>A tiny, dependency-free TCP bridge that relays bytes <strong>bidirectionally</strong> between two <code>TcpStream</code>s.</p>
+<ul>
+<li>✅ No async runtime</li>
+<li>✅ No dependencies</li>
+<li>✅ Blocking I/O using <code>std::thread</code></li>
+<li>✅ Good fit for “client socket ↔ upstream socket” forwarding</li>
+</ul>
+<h2 id="section-2">Install</h2>
+<div class="snippet"><div class="toolbar">bash<button type="button">Copy</button></div><pre><code>cargo add tcptotcp
+</code></pre></div><p>Or in Cargo.toml:</p>
+<div class="snippet"><div class="toolbar">toml<button type="button">Copy</button></div><pre><code><span class="hljs-section">[dependencies]</span>
+<span class="hljs-attr">tcptotcp</span> = <span class="hljs-string">&quot;0.0.5&quot;</span>
+</code></pre></div><hr>
+<h2 id="section-3">Quick start (local forwarder)</h2>
+<p>Accept a local client, connect to an upstream, then bridge both sockets:</p>
+<div class="snippet"><div class="toolbar">rust<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">use</span> std::net::{TcpListener, TcpStream};
+<span class="hljs-keyword">use</span> std::thread;
+<span class="hljs-keyword">use</span> tcptotcp::connect;
+
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">main</span>() <span class="hljs-punctuation">-&gt;</span> std::io::<span class="hljs-type">Result</span>&lt;()&gt; {
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">listener</span> = TcpListener::<span class="hljs-title function_ invoke__">bind</span>(<span class="hljs-string">&quot;127.0.0.1:9000&quot;</span>)?;
+    <span class="hljs-built_in">println!</span>(<span class="hljs-string">&quot;Listening on 127.0.0.1:9000&quot;</span>);
+
+    <span class="hljs-keyword">for</span> <span class="hljs-variable">incoming</span> <span class="hljs-keyword">in</span> listener.<span class="hljs-title function_ invoke__">incoming</span>() {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">client</span> = incoming?;
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">upstream</span> = TcpStream::<span class="hljs-title function_ invoke__">connect</span>(<span class="hljs-string">&quot;example.com:80&quot;</span>)?;
+
+        <span class="hljs-comment">// Check every 5 seconds, close if no bridged traffic for 2 hours.</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">rate_check_seconds</span>: <span class="hljs-type">u8</span> = <span class="hljs-number">5</span>;
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">idle_timeout_seconds</span>: <span class="hljs-type">u64</span> = <span class="hljs-number">7_200</span>;
+
+        thread::<span class="hljs-title function_ invoke__">spawn</span>(<span class="hljs-keyword">move</span> || {
+            <span class="hljs-keyword">let</span> <span class="hljs-variable">_</span> = <span class="hljs-title function_ invoke__">connect</span>(client, upstream, rate_check_seconds, idle_timeout_seconds);
+        });
+    }
+
+    <span class="hljs-title function_ invoke__">Ok</span>(())
+}
+</code></pre></div><blockquote>
+<p>Use no_run in docs.rs examples if you paste this into Rustdoc (network is not available during doctests).</p>
+</blockquote>
+<hr>
+<h2 id="section-4">Traffic-based idle timeout (not TCP keepalive)</h2>
+<p><code>connect()</code> does not send keepalive probes.
+It treats the connection as “alive” only when data is relayed.
+Parameters:</p>
+<ul>
+<li><code>rate_check_seconds</code>: how often the calling thread checks for traffic (seconds)</li>
+<li><code>keep_alive_delay_time_seconds</code>: maximum allowed idle time without traffic (seconds)</li>
+</ul>
+<p>When the idle timeout triggers, both streams are shut down and connect() returns.</p>
+<hr>
+<h2 id="section-5">Test</h2>
+<ul>
+<li><code>test.rs</code></li>
+</ul>
+<div class="snippet"><div class="toolbar">rust<button type="button">Copy</button></div><pre><code><span class="hljs-meta">#[cfg(test)]</span>
+<span class="hljs-keyword">mod</span> tests {
+    <span class="hljs-keyword">use</span> crossbeam::channel::unbounded;
+    <span class="hljs-keyword">use</span> std::net::{TcpListener, TcpStream};
+    <span class="hljs-keyword">use</span> std::thread;
+    <span class="hljs-keyword">use</span> std::time::Duration;
+    <span class="hljs-keyword">use</span> tcptotcp::connect;
+
+    <span class="hljs-meta">#[test]</span>
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">test_tcp_server</span>() {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">listener</span> = TcpListener::<span class="hljs-title function_ invoke__">bind</span>(<span class="hljs-string">&quot;localhost:9000&quot;</span>).<span class="hljs-title function_ invoke__">unwrap</span>();
+
+        <span class="hljs-keyword">let</span> (tx, rx) = unbounded::&lt;TcpStream&gt;();
+        <span class="hljs-keyword">for</span> <span class="hljs-variable">stream</span> <span class="hljs-keyword">in</span> listener.<span class="hljs-title function_ invoke__">incoming</span>() {
+            <span class="hljs-keyword">match</span> stream {
+                <span class="hljs-title function_ invoke__">Ok</span>(stream_client) =&gt; <span class="hljs-keyword">match</span> rx.<span class="hljs-title function_ invoke__">try_recv</span>() {
+                    <span class="hljs-title function_ invoke__">Ok</span>(stream_app) =&gt; {
+                        thread::<span class="hljs-title function_ invoke__">spawn</span>(|| <span class="hljs-title function_ invoke__">connect</span>(stream_client, stream_app, <span class="hljs-number">5</span>, <span class="hljs-number">7_200</span>));
+                    }
+                    _ =&gt; {
+                        tx.<span class="hljs-title function_ invoke__">send</span>(stream_client).<span class="hljs-title function_ invoke__">ok</span>();
+                    }
+                },
+                <span class="hljs-title function_ invoke__">Err</span>(_) =&gt; {}
+            }
+        }
+    }
+
+    <span class="hljs-meta">#[test]</span>
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">test_tcp_client</span>() {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">stream_server</span> = TcpStream::<span class="hljs-title function_ invoke__">connect</span>(<span class="hljs-string">&quot;localhost:9000&quot;</span>).<span class="hljs-title function_ invoke__">unwrap</span>();
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">stream_app</span> = TcpStream::<span class="hljs-title function_ invoke__">connect</span>(<span class="hljs-string">&quot;google.com:80&quot;</span>).<span class="hljs-title function_ invoke__">unwrap</span>();
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">rate_check_seconds</span>: <span class="hljs-type">u8</span> = <span class="hljs-number">5</span>;
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">keep_alive_delay_time_seconds</span>: <span class="hljs-type">u64</span> = <span class="hljs-number">7_200</span>; <span class="hljs-comment">// waiting 2 hours { 60s * 60p * 2h = 7200s }</span>
+
+        <span class="hljs-title function_ invoke__">connect</span>(
+            stream_server,
+            stream_app,
+            rate_check_seconds,
+            keep_alive_delay_time_seconds,
+        )
+            .<span class="hljs-title function_ invoke__">unwrap</span>();
+    }
+
+    <span class="hljs-meta">#[test]</span>
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">open_web_link</span>() {
+        thread::<span class="hljs-title function_ invoke__">sleep</span>(Duration::<span class="hljs-title function_ invoke__">from_secs</span>(<span class="hljs-number">1</span>));
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">url</span> = <span class="hljs-string">&quot;http://localhost:9000&quot;</span>;
+
+        <span class="hljs-meta">#[cfg(target_os = <span class="hljs-string">&quot;linux&quot;</span>)]</span>
+        std::process::Command::<span class="hljs-title function_ invoke__">new</span>(<span class="hljs-string">&quot;xdg-open&quot;</span>)
+            .<span class="hljs-title function_ invoke__">arg</span>(url)
+            .<span class="hljs-title function_ invoke__">spawn</span>()
+            .<span class="hljs-title function_ invoke__">unwrap</span>();
+
+        <span class="hljs-meta">#[cfg(target_os = <span class="hljs-string">&quot;macos&quot;</span>)]</span>
+        std::process::Command::<span class="hljs-title function_ invoke__">new</span>(<span class="hljs-string">&quot;open&quot;</span>).<span class="hljs-title function_ invoke__">arg</span>(url).<span class="hljs-title function_ invoke__">spawn</span>().<span class="hljs-title function_ invoke__">unwrap</span>();
+
+        <span class="hljs-meta">#[cfg(target_os = <span class="hljs-string">&quot;windows&quot;</span>)]</span>
+        std::process::Command::<span class="hljs-title function_ invoke__">new</span>(<span class="hljs-string">&quot;cmd&quot;</span>)
+            .<span class="hljs-title function_ invoke__">args</span>([<span class="hljs-string">&quot;/C&quot;</span>, <span class="hljs-string">&quot;start&quot;</span>, url])
+            .<span class="hljs-title function_ invoke__">spawn</span>()
+            .<span class="hljs-title function_ invoke__">unwrap</span>();
+    }
+}
+</code></pre></div></article>
+      </div>
+      <footer><a href="/#projects">← Back to projects</a><a href="#top">Back to top ↑</a></footer>
+    </main>
+  </body>
+</html>

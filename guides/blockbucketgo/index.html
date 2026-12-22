@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/assets/cat-BGq1YR5u.svg" />
+    <title>blockbucketgo · manhavn</title>
+    <script>document.documentElement.classList.toggle('night', localStorage.getItem('theme') === 'dark')</script>
+    <script type="module" crossorigin src="/assets/guide-D1KZPG4D.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-wMinxHhO.js">
+    <link rel="stylesheet" crossorigin href="/assets/guide-D28MeNiu.css">
+  </head>
+  <body id="top">
+    <header><div class="shell">
+      <a class="logo" href="/"><img src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2022%2018'%20shape-rendering='crispEdges'%3e%3cpath%20fill='%23251b44'%20d='M2%201h3v1h2v2h8V2h2V1h3v7h1v2h1v4h-2v2h-3v1H5v-1H2v-2H0v-4h1V8h1z'/%3e%3cpath%20fill='%239468fc'%20d='M3%203h2v1h1v1h10V4h1V3h2v6h1v5h-2v1H4v-1H2V9h1z'/%3e%3cpath%20fill='%23c3a2ff'%20d='M3%208h1V6h14v2h1v5H3z'/%3e%3cpath%20fill='%23251b44'%20d='M5%208h2v4H5zm10%200h2v4h-2zm-6%203h1v1h2v-1h1v2H9z'/%3e%3cpath%20fill='%23ff95bc'%20d='M3%2012h2v1H3zm14%200h2v1h-2zM4%204h1v2H4zm13%200h1v2h-1z'/%3e%3c/svg%3e" alt="" width="36" />manhavn</a>
+      <a href="/#projects">← Projects</a>
+      <button class="theme" aria-label="Toggle dark mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/></svg></button>
+    </div></header>
+    <main class="shell">
+      <div class="cover"><span>manhavn / Guides</span><h1>blockbucketgo</h1><a href="https://github.com/manhavn/blockbucketgo">View on GitHub ↗</a></div>
+      <div class="layout">
+        <aside><nav><strong>On this page</strong><a href="#section-1">blockbucketgo</a><a href="#section-2">Install</a><a href="#section-3">Quick start</a><a href="#section-4">Batch insert</a><a href="#section-5">Listing and pagination</a><a href="#section-6">Queue-style consume (ListLockDelete)</a><a href="#section-7">Notes</a><a href="#section-8">DEMO</a><a href="#section-9">DEMO queue app</a></nav><details><summary>All guides</summary><a href="/vite-vue-embed/">Embedding Vue with Vite</a><a href="/dashboard-react-app/">Shopify dashboard with React</a><a href="/dashboard-vue-app/">Vue dashboard with TypeScript</a><a href="/get-shopify-shop-app-access-token/">Shopify app access tokens</a><a href="/MACOS-CONFIG-SHELL/">macOS shell configuration</a><a href="/SHELL-SCRIPTS/">Shell scripts</a><a href="/linux-fstab-feature/">Linux mounts and setup</a><a href="/ASUS-B560-PRIME-PLUS-HACKINTOSH-SEQUOIA/">ASUS B560 · macOS Sequoia</a><a href="/DELL-Precision-5540-TAHOE-OC-1.0.6/">Dell Precision 5540 · macOS Tahoe</a><a href="/guides/tcptotcpgo/">tcptotcpgo</a><a href="/guides/blockbucket/">blockbucket</a><a href="/guides/quick-deploy/">quick-deploy</a><a href="/guides/tcptotcp/">tcptotcp</a><a href="/guides/blockbucketgo/" aria-current="page">blockbucketgo</a><a href="/guides/otp2fa/">otp2fa</a></details></aside>
+        <article><h2 id="section-1">blockbucketgo</h2>
+<p>A tiny embedded key/value store backed by a single file.</p>
+<p><code>blockbucketgo</code> stores items as <code>(key []byte, data []byte)</code> in a file and provides simple operations:</p>
+<ul>
+<li>Put / Get / Delete by key</li>
+<li>Batch put</li>
+<li>List / pagination</li>
+<li>Find from a key</li>
+<li>“Queue style” consume via <code>ListLockDelete</code></li>
+</ul>
+<blockquote>
+<p>Package docs: <a href="https://pkg.go.dev/github.com/manhavn/blockbucketgo">https://pkg.go.dev/github.com/manhavn/blockbucketgo</a></p>
+</blockquote>
+<h2 id="section-2">Install</h2>
+<div class="snippet"><div class="toolbar">bash<button type="button">Copy</button></div><pre><code>go get github.com/manhavn/blockbucketgo
+</code></pre></div><h2 id="section-3">Quick start</h2>
+<div class="snippet"><div class="toolbar">go<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">package</span> main
+
+<span class="hljs-keyword">import</span> (
+	<span class="hljs-string">&quot;fmt&quot;</span>
+	<span class="hljs-string">&quot;os&quot;</span>
+
+	<span class="hljs-string">&quot;github.com/manhavn/blockbucketgo&quot;</span>
+)
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span> {
+	b := blockbucketgo.New(<span class="hljs-string">&quot;data.db&quot;</span>)
+	<span class="hljs-keyword">defer</span> b.Close()
+
+	key := []<span class="hljs-type">byte</span>(<span class="hljs-string">&quot;test-key-001-99999999999999&quot;</span>)
+	val := []<span class="hljs-type">byte</span>(<span class="hljs-string">&quot;test data value: 0123456789 abcdefgh&quot;</span>)
+
+	n, err := b.Set(blockbucketgo.Item{Key: key, Data: val})
+	fmt.Println(<span class="hljs-string">&quot;Set:&quot;</span>, n, err)
+
+	k2, v2 := b.Get(key)
+	fmt.Println(<span class="hljs-string">&quot;Get:&quot;</span>, <span class="hljs-type">string</span>(k2), <span class="hljs-string">&quot;==&gt;&quot;</span>, <span class="hljs-type">string</span>(v2))
+
+	n, err = b.Delete(key)
+	fmt.Println(<span class="hljs-string">&quot;Delete:&quot;</span>, n, err == <span class="hljs-literal">nil</span>)
+
+	_ = os.Remove(<span class="hljs-string">&quot;data.db&quot;</span>)
+}
+</code></pre></div><h2 id="section-4">Batch insert</h2>
+<div class="snippet"><div class="toolbar">go<button type="button">Copy</button></div><pre><code>items := []blockbucketgo.Item{ {Key: []<span class="hljs-type">byte</span>(<span class="hljs-string">&quot;k1&quot;</span>), Data: []<span class="hljs-type">byte</span>(<span class="hljs-string">&quot;v1&quot;</span>)}, {Key: []<span class="hljs-type">byte</span>(<span class="hljs-string">&quot;k2&quot;</span>), Data: []<span class="hljs-type">byte</span>(<span class="hljs-string">&quot;v2&quot;</span>)} }
+count := b.SetMany(items)
+fmt.Println(<span class="hljs-string">&quot;inserted:&quot;</span>, count)
+</code></pre></div><h2 id="section-5">Listing and pagination</h2>
+<div class="snippet"><div class="toolbar">go<button type="button">Copy</button></div><pre><code>limit := <span class="hljs-type">uint8</span>(<span class="hljs-number">10</span>)
+
+first := b.List(limit) <span class="hljs-comment">// first page</span>
+next := b.ListNext(limit, <span class="hljs-number">10</span>) <span class="hljs-comment">// skip N items</span>
+more := b.FindNext([]<span class="hljs-type">byte</span>(<span class="hljs-string">&quot;k2&quot;</span>), limit, <span class="hljs-literal">true</span>) <span class="hljs-comment">// from key (optionally after key)</span>
+</code></pre></div><h2 id="section-6">Queue-style consume (ListLockDelete)</h2>
+<p><code>ListLockDelete(limit)</code> is intended for “consume-and-delete” workloads.
+A typical pattern:</p>
+<ol>
+<li>Producers push items with <code>SetMany</code> (or <code>Set</code>)</li>
+<li>Consumers periodically call <code>ListLockDelete(limit)</code> to take a small batch</li>
+</ol>
+<div class="snippet"><div class="toolbar">go<button type="button">Copy</button></div><pre><code>limit := <span class="hljs-type">uint8</span>(<span class="hljs-number">3</span>)
+batch := b.ListLockDelete(limit)
+<span class="hljs-keyword">for</span> _, it := <span class="hljs-keyword">range</span> batch { fmt.Println(<span class="hljs-type">string</span>(it.Key), <span class="hljs-string">&quot;=&gt;&quot;</span>, <span class="hljs-type">string</span>(it.Data)) }
+</code></pre></div><h2 id="section-7">Notes</h2>
+<ul>
+<li>Keys and values are <code>[]byte</code>. You control encoding (string/JSON/msgpack/...).</li>
+<li>Always call <code>Close()</code> to flush and release file handles.</li>
+</ul>
+<h2 id="section-8">DEMO</h2>
+<div class="snippet"><div class="toolbar">go<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">package</span> main
+
+<span class="hljs-keyword">import</span> (
+	<span class="hljs-string">&quot;fmt&quot;</span>
+	<span class="hljs-string">&quot;os&quot;</span>
+
+	<span class="hljs-string">&quot;github.com/manhavn/blockbucketgo&quot;</span>
+)
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span> {
+	bucket := blockbucketgo.New(<span class="hljs-string">&quot;data.db&quot;</span>)
+	<span class="hljs-keyword">defer</span> bucket.Close()
+
+	testKey := []<span class="hljs-type">byte</span>(<span class="hljs-string">&quot;test-key-001-99999999999999&quot;</span>)
+	testValue := []<span class="hljs-type">byte</span>(<span class="hljs-string">&quot;test data value: 0123456789 abcdefgh&quot;</span>)
+	n, err := bucket.Set(blockbucketgo.Item{Key: testKey, Data: testValue})
+	fmt.Println(<span class="hljs-string">&quot;bucket.Set &quot;</span>, n, err)
+
+	keyBlock, valueBlock := bucket.Get(testKey)
+	fmt.Println(<span class="hljs-string">&quot;bucket.Get &quot;</span>, <span class="hljs-type">string</span>(keyBlock), <span class="hljs-string">&quot;==&gt;&quot;</span>, <span class="hljs-type">string</span>(valueBlock))
+
+	n, err = bucket.Delete(testKey)
+	fmt.Println(<span class="hljs-string">&quot;bucket.Delete &quot;</span>, n, err == <span class="hljs-literal">nil</span>)
+
+	<span class="hljs-keyword">var</span> listData []blockbucketgo.Item
+	<span class="hljs-keyword">for</span> i := <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">10</span>; i++ {
+		testItemKey := []<span class="hljs-type">byte</span>(fmt.Sprintf(<span class="hljs-string">&quot;test-key-00%d-99999999999999&quot;</span>, i))
+		listData = <span class="hljs-built_in">append</span>(listData, blockbucketgo.Item{Key: testItemKey, Data: testValue})
+		testValue = <span class="hljs-built_in">append</span>(testValue, <span class="hljs-string">&#x27;@&#x27;</span>)
+	}
+	count := bucket.SetMany(listData)
+	fmt.Println(<span class="hljs-string">&quot;bucket.SetMany&quot;</span>, count)
+
+	<span class="hljs-keyword">var</span> limit <span class="hljs-type">uint8</span> = <span class="hljs-number">10</span>
+	listBlock := bucket.List(limit)
+	fmt.Println(<span class="hljs-string">&quot;bucket.List &quot;</span>, <span class="hljs-built_in">len</span>(listBlock))
+
+	<span class="hljs-keyword">var</span> skip <span class="hljs-type">uint</span> = <span class="hljs-number">5</span>
+	listBlock = bucket.ListNext(limit, skip)
+	fmt.Println(<span class="hljs-string">&quot;bucket.ListNext &quot;</span>, <span class="hljs-built_in">len</span>(listBlock))
+
+	onlyAfterKey := <span class="hljs-literal">true</span>
+	onlyAfterKey = <span class="hljs-literal">false</span>
+	listBlock = bucket.FindNext(testKey, limit, onlyAfterKey)
+	fmt.Println(<span class="hljs-string">&quot;bucket.FindNext &quot;</span>, <span class="hljs-built_in">len</span>(listBlock))
+
+	alsoDeleteTheFoundBlock := <span class="hljs-literal">false</span>
+	alsoDeleteTheFoundBlock = <span class="hljs-literal">true</span>
+	err = bucket.DeleteTo(testKey, alsoDeleteTheFoundBlock)
+	fmt.Println(<span class="hljs-string">&quot;bucket.DeleteTo &quot;</span>, err == <span class="hljs-literal">nil</span>)
+
+	limit = <span class="hljs-number">3</span>
+	listBlock = bucket.ListLockDelete(limit)
+	fmt.Println(<span class="hljs-string">&quot;bucket.ListLockDelete &quot;</span>, listBlock)
+
+	data, err := os.ReadFile(<span class="hljs-string">&quot;data.db&quot;</span>)
+	<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span>
+	}
+	fmt.Println(<span class="hljs-string">&quot;os.ReadFile &quot;</span>, data)
+
+	_ = os.RemoveAll(<span class="hljs-string">&quot;data.db&quot;</span>)
+}
+</code></pre></div><h2 id="section-9">DEMO queue app</h2>
+<div class="snippet"><div class="toolbar">go<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">package</span> main
+
+<span class="hljs-keyword">import</span> (
+	<span class="hljs-string">&quot;fmt&quot;</span>
+	<span class="hljs-string">&quot;os&quot;</span>
+	<span class="hljs-string">&quot;time&quot;</span>
+
+	<span class="hljs-string">&quot;github.com/manhavn/blockbucketgo&quot;</span>
+)
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">main</span><span class="hljs-params">()</span></span> {
+	<span class="hljs-keyword">go</span> <span class="hljs-function"><span class="hljs-keyword">func</span><span class="hljs-params">()</span></span> {
+		<span class="hljs-keyword">for</span> {
+			addQueue()
+			time.Sleep(time.Second * <span class="hljs-number">20</span>)
+		}
+	}()
+
+	<span class="hljs-keyword">for</span> {
+		runQueue()
+		time.Sleep(time.Second * <span class="hljs-number">2</span>)
+	}
+}
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">addQueue</span><span class="hljs-params">()</span></span> {
+	bucket := blockbucketgo.New(<span class="hljs-string">&quot;data.db&quot;</span>)
+	<span class="hljs-keyword">defer</span> bucket.Close()
+
+	timeNow := time.Now()
+	<span class="hljs-keyword">var</span> listData []blockbucketgo.Item
+	<span class="hljs-keyword">for</span> i := <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">10</span>; i++ {
+		testItemKey := []<span class="hljs-type">byte</span>(fmt.Sprintf(<span class="hljs-string">&quot;test-key-%d-%s&quot;</span>, i, timeNow.Format(time.RFC3339)))
+		testItemValue := []<span class="hljs-type">byte</span>(fmt.Sprintf(<span class="hljs-string">&quot;test-data-%d-%s&quot;</span>, i, timeNow.Format(time.RFC3339)))
+		listData = <span class="hljs-built_in">append</span>(listData, blockbucketgo.Item{Key: testItemKey, Data: testItemValue})
+	}
+	count := bucket.SetMany(listData)
+
+	info, err := os.Stat(<span class="hljs-string">&quot;data.db&quot;</span>)
+	<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span>
+	}
+	fmt.Printf(<span class="hljs-string">&quot;Queue added %d, Bucket file size %d bytes\n&quot;</span>, count, info.Size())
+}
+
+<span class="hljs-function"><span class="hljs-keyword">func</span> <span class="hljs-title">runQueue</span><span class="hljs-params">()</span></span> {
+	bucket := blockbucketgo.New(<span class="hljs-string">&quot;data.db&quot;</span>)
+	<span class="hljs-keyword">defer</span> bucket.Close()
+
+	<span class="hljs-keyword">var</span> limit <span class="hljs-type">uint8</span> = <span class="hljs-number">3</span>
+	<span class="hljs-comment">// listBlock := bucket.List(limit)</span>
+	listBlock := bucket.ListLockDelete(limit)
+
+	<span class="hljs-comment">// var endKey []byte</span>
+	<span class="hljs-keyword">for</span> i := <span class="hljs-number">0</span>; i &lt; <span class="hljs-built_in">len</span>(listBlock); i++ {
+		item := listBlock[i]
+		key := item.Key
+		value := item.Data
+		<span class="hljs-comment">// endKey = key</span>
+
+		fmt.Println(<span class="hljs-type">string</span>(key), <span class="hljs-string">&quot; ==&gt; &quot;</span>, <span class="hljs-type">string</span>(value))
+		time.Sleep(time.Second / <span class="hljs-number">2</span>)
+	}
+	<span class="hljs-comment">// _ = bucket.DeleteTo(endKey, true)</span>
+
+	info, err := os.Stat(<span class="hljs-string">&quot;data.db&quot;</span>)
+	<span class="hljs-keyword">if</span> err != <span class="hljs-literal">nil</span> {
+		<span class="hljs-keyword">return</span>
+	}
+	fmt.Printf(<span class="hljs-string">&quot;Bucket file size %d bytes\n&quot;</span>, info.Size())
+}
+</code></pre></div></article>
+      </div>
+      <footer><a href="/#projects">← Back to projects</a><a href="#top">Back to top ↑</a></footer>
+    </main>
+  </body>
+</html>

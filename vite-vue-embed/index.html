@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/assets/cat-BGq1YR5u.svg" />
+    <title>Embedding Vue with Vite · manhavn</title>
+    <script>document.documentElement.classList.toggle('night', localStorage.getItem('theme') === 'dark')</script>
+    <script type="module" crossorigin src="/assets/guide-D1KZPG4D.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-wMinxHhO.js">
+    <link rel="stylesheet" crossorigin href="/assets/guide-D28MeNiu.css">
+  </head>
+  <body id="top">
+    <header><div class="shell">
+      <a class="logo" href="/"><img src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2022%2018'%20shape-rendering='crispEdges'%3e%3cpath%20fill='%23251b44'%20d='M2%201h3v1h2v2h8V2h2V1h3v7h1v2h1v4h-2v2h-3v1H5v-1H2v-2H0v-4h1V8h1z'/%3e%3cpath%20fill='%239468fc'%20d='M3%203h2v1h1v1h10V4h1V3h2v6h1v5h-2v1H4v-1H2V9h1z'/%3e%3cpath%20fill='%23c3a2ff'%20d='M3%208h1V6h14v2h1v5H3z'/%3e%3cpath%20fill='%23251b44'%20d='M5%208h2v4H5zm10%200h2v4h-2zm-6%203h1v1h2v-1h1v2H9z'/%3e%3cpath%20fill='%23ff95bc'%20d='M3%2012h2v1H3zm14%200h2v1h-2zM4%204h1v2H4zm13%200h1v2h-1z'/%3e%3c/svg%3e" alt="" width="36" />manhavn</a>
+      <a href="/#projects">← Projects</a>
+      <button class="theme" aria-label="Toggle dark mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/></svg></button>
+    </div></header>
+    <main class="shell">
+      <div class="cover"><span>manhavn / Guides</span><h1>Embedding Vue with Vite</h1><a href="https://github.com/manhavn/manhavn.github.io/tree/main/vite-vue-embed">View on GitHub ↗</a></div>
+      <div class="layout">
+        <aside><nav><strong>On this page</strong><a href="#section-1">Create project</a><a href="#section-2">File and Folder</a><a href="#section-3">Run EMBED</a><a href="#section-4">DEBUG EMBED</a><a href="#section-5">Build Production</a><a href="#section-6">Shopify Deploy</a><a href="#section-7">Firebase Deploy</a><a href="#section-8">Git Finish</a></nav><details><summary>All guides</summary><a href="/vite-vue-embed/" aria-current="page">Embedding Vue with Vite</a><a href="/dashboard-react-app/">Shopify dashboard with React</a><a href="/dashboard-vue-app/">Vue dashboard with TypeScript</a><a href="/get-shopify-shop-app-access-token/">Shopify app access tokens</a><a href="/MACOS-CONFIG-SHELL/">macOS shell configuration</a><a href="/SHELL-SCRIPTS/">Shell scripts</a><a href="/linux-fstab-feature/">Linux mounts and setup</a><a href="/ASUS-B560-PRIME-PLUS-HACKINTOSH-SEQUOIA/">ASUS B560 · macOS Sequoia</a><a href="/DELL-Precision-5540-TAHOE-OC-1.0.6/">Dell Precision 5540 · macOS Tahoe</a><a href="/guides/tcptotcpgo/">tcptotcpgo</a><a href="/guides/blockbucket/">blockbucket</a><a href="/guides/quick-deploy/">quick-deploy</a><a href="/guides/tcptotcp/">tcptotcp</a><a href="/guides/blockbucketgo/">blockbucketgo</a><a href="/guides/otp2fa/">otp2fa</a></details></aside>
+        <article><h2 id="section-1">Create project</h2>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code>npm i <span class="hljs-attr">-g</span> bun
+bun create vite my-vue-app <span class="hljs-attr">--template</span> vue
+<span class="hljs-built_in">cd</span> my-vue-app
+bun i
+bun dev
+
+git init
+git config user.name vite
+git config user.email vite@setup.md
+git add .
+git commit <span class="hljs-attr">-m</span> <span class="hljs-string">&quot;init&quot;</span>
+
+bun add <span class="hljs-attr">--dev</span> husky
+bunx husky init
+
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&#x27;# .husky/pre-commit
+prettier $(git diff --cached --name-only --diff-filter=ACMR | sed &#x27;</span><span class="hljs-string">&quot;&#x27;s| |\\\\ |g&#x27;&quot;</span><span class="hljs-string">&#x27;) --write --ignore-unknown
+git update-index --again&#x27;</span> | <span class="hljs-built_in">tee</span> .husky/pre-commit
+
+bun i crypto vue
+bun i <span class="hljs-attr">-D</span> prettier
+bun i <span class="hljs-attr">-D</span> vite @vitejs/plugin-basic-ssl @vitejs/plugin-vue @vitejs/plugin-vue-jsx
+bun i <span class="hljs-attr">-D</span> cross-env dotenv dotenv-webpack
+bun i <span class="hljs-attr">-D</span> esbuild-loader
+bun i <span class="hljs-attr">-D</span> webpack webpack-cli webpack-merge
+</code></pre></div><hr>
+<h2 id="section-2">File and Folder</h2>
+<ul>
+<li>.../my-vue-app/vite.config.js</li>
+</ul>
+<div class="snippet"><div class="toolbar">javascript<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">import</span> { fileURLToPath, <span class="hljs-variable constant_">URL</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:url&quot;</span>;
+
+<span class="hljs-keyword">import</span> { defineConfig } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;vite&quot;</span>;
+<span class="hljs-keyword">import</span> vue <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@vitejs/plugin-vue&quot;</span>;
+<span class="hljs-keyword">import</span> vueJsx <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@vitejs/plugin-vue-jsx&quot;</span>;
+<span class="hljs-keyword">import</span> basicSsl <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;@vitejs/plugin-basic-ssl&quot;</span>;
+<span class="hljs-keyword">import</span> crypto <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;crypto&quot;</span>;
+
+<span class="hljs-keyword">const</span> salt1 = crypto.<span class="hljs-title function_">randomBytes</span>(<span class="hljs-number">4</span>).<span class="hljs-title function_">toString</span>(<span class="hljs-string">&quot;hex&quot;</span>);
+<span class="hljs-keyword">const</span> salt2 = crypto.<span class="hljs-title function_">randomBytes</span>(<span class="hljs-number">4</span>).<span class="hljs-title function_">toString</span>(<span class="hljs-string">&quot;hex&quot;</span>);
+<span class="hljs-keyword">const</span> salt3 = crypto.<span class="hljs-title function_">randomBytes</span>(<span class="hljs-number">4</span>).<span class="hljs-title function_">toString</span>(<span class="hljs-string">&quot;hex&quot;</span>);
+<span class="hljs-keyword">const</span> random = <span class="hljs-number">12</span> - <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">floor</span>(<span class="hljs-title class_">Math</span>.<span class="hljs-title function_">random</span>() * <span class="hljs-number">4</span>);
+
+<span class="hljs-comment">// https://vitejs.dev/config/</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-title function_">defineConfig</span>({
+  <span class="hljs-attr">plugins</span>: [<span class="hljs-title function_">vue</span>(), <span class="hljs-title function_">vueJsx</span>(), <span class="hljs-title function_">basicSsl</span>()],
+  <span class="hljs-attr">server</span>: {
+    <span class="hljs-attr">https</span>: <span class="hljs-literal">true</span>,
+    <span class="hljs-attr">host</span>: <span class="hljs-literal">true</span>,
+    <span class="hljs-attr">port</span>: <span class="hljs-number">8080</span>,
+    <span class="hljs-attr">headers</span>: {
+      <span class="hljs-string">&quot;Access-Control-Allow-Origin&quot;</span>: <span class="hljs-string">&quot;*&quot;</span>,
+      <span class="hljs-string">&quot;Access-Control-Allow-Headers&quot;</span>: <span class="hljs-string">&quot;*&quot;</span>,
+    },
+  },
+  <span class="hljs-attr">resolve</span>: {
+    <span class="hljs-attr">alias</span>: {
+      <span class="hljs-string">&quot;@&quot;</span>: <span class="hljs-title function_">fileURLToPath</span>(<span class="hljs-keyword">new</span> <span class="hljs-title function_">URL</span>(<span class="hljs-string">&quot;./src&quot;</span>, <span class="hljs-keyword">import</span>.<span class="hljs-property">meta</span>.<span class="hljs-property">url</span>)),
+    },
+  },
+  <span class="hljs-attr">build</span>: {
+    <span class="hljs-attr">assetsInlineLimit</span>: <span class="hljs-number">0</span>,
+    <span class="hljs-attr">manifest</span>: <span class="hljs-literal">true</span>,
+    <span class="hljs-attr">cssCodeSplit</span>: <span class="hljs-literal">true</span>,
+    <span class="hljs-attr">rollupOptions</span>: {
+      <span class="hljs-attr">input</span>: {
+        <span class="hljs-attr">main</span>: <span class="hljs-string">&quot;src/main.js&quot;</span>,
+      },
+      <span class="hljs-attr">output</span>: {
+        <span class="hljs-attr">entryFileNames</span>: <span class="hljs-string">&quot;[hash].js&quot;</span>,
+        <span class="hljs-attr">chunkFileNames</span>: <span class="hljs-string">&quot;[hash].js&quot;</span>,
+        <span class="hljs-attr">assetFileNames</span>: <span class="hljs-string">`<span class="hljs-subst">${salt1.slice(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>)}</span>[hash:<span class="hljs-subst">${random}</span>]<span class="hljs-subst">${salt2.slice(<span class="hljs-number">0</span>, <span class="hljs-number">5</span> - <span class="hljs-built_in">Math</span>.floor(<span class="hljs-built_in">Math</span>.random() * <span class="hljs-number">4</span>))}</span>.[ext]`</span>,
+      },
+    },
+  },
+  <span class="hljs-attr">css</span>: {
+    <span class="hljs-attr">modules</span>: {
+      <span class="hljs-title function_">generateScopedName</span>(<span class="hljs-params">name, filename, _css</span>) {
+        <span class="hljs-keyword">const</span> hash = crypto
+          .<span class="hljs-title function_">createHash</span>(<span class="hljs-string">&quot;sha256&quot;</span>)
+          .<span class="hljs-title function_">update</span>(salt3 + filename + name)
+          .<span class="hljs-title function_">digest</span>(<span class="hljs-string">&quot;base64&quot;</span>)
+          .<span class="hljs-title function_">replace</span>(<span class="hljs-regexp">/[^a-zA-Z0-9]/g</span>, <span class="hljs-string">&quot;&quot;</span>)
+          .<span class="hljs-title function_">slice</span>(<span class="hljs-number">0</span>, <span class="hljs-number">8</span>);
+        <span class="hljs-keyword">const</span> allChar = hash.<span class="hljs-title function_">match</span>(<span class="hljs-regexp">/[A-z]+/g</span>)?.<span class="hljs-title function_">join</span>(<span class="hljs-string">&quot;&quot;</span>) || <span class="hljs-string">&quot;_&quot;</span>;
+        <span class="hljs-keyword">return</span> <span class="hljs-string">`<span class="hljs-subst">${allChar.substring(allChar.length - <span class="hljs-number">1</span>)}</span><span class="hljs-subst">${hash}</span>`</span>;
+      },
+    },
+  },
+});
+</code></pre></div><ul>
+<li>.../my-vue-app/package.json</li>
+</ul>
+<div class="snippet"><div class="toolbar">json<button type="button">Copy</button></div><pre><code><span class="hljs-punctuation">{</span>
+  ...
+  <span class="hljs-comment">//&quot;type&quot;: &quot;module&quot;,</span>
+  <span class="hljs-attr">&quot;scripts&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;dev&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;vite&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;build&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;vite build&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;preview&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;vite preview&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;clean&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;rm -rf dist/*&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;prettier&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;prettier --write \&quot;{**/*,*}.{js,ts,jsx,tsx,css,scss,sass,html,htm,json,md,vue,cjs}\&quot;&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;eb-run-dev&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;bun clean &amp;&amp; webpack --config webpack/embed.dev.js &amp;&amp; VITE_CJS_IGNORE_WARNING=true vite&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;eb-run-staging&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;bun run clean &amp;&amp; cross-env WEBPACK_SET_ENV=staging webpack --config webpack/embed.dev.js &amp;&amp; vite --mode staging&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;eb-run-prod&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;bun clean &amp;&amp; WEBPACK_SET_ENV=production webpack --config webpack/embed.dev.js &amp;&amp; VITE_CJS_IGNORE_WARNING=true vite --mode production&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;eb-build-dev&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;vite build --mode development &amp;&amp; WEBPACK_SET_ENV=development webpack --config webpack/embed.prod.js &amp;&amp; node improve.js&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;eb-build-staging&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;vite build --mode staging &amp;&amp; cross-env WEBPACK_SET_ENV=staging webpack --config webpack/embed.prod.js &amp;&amp; node improve.js&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;eb-build-prod&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;vite build &amp;&amp; WEBPACK_SET_ENV=production webpack --config webpack/embed.prod.js &amp;&amp; node improve.js&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;deploy&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;firebase deploy&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;prepare&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;husky&quot;</span>
+  <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+  ...
+<span class="hljs-punctuation">}</span>
+</code></pre></div><ul>
+<li>.../my-vue-app/index.html</li>
+</ul>
+<div class="snippet"><div class="toolbar">html<button type="button">Copy</button></div><pre><code><span class="hljs-meta">&lt;!doctype <span class="hljs-keyword">html</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">html</span> <span class="hljs-attr">lang</span>=<span class="hljs-string">&quot;en&quot;</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">head</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">charset</span>=<span class="hljs-string">&quot;UTF-8&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">link</span> <span class="hljs-attr">rel</span>=<span class="hljs-string">&quot;icon&quot;</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;image/svg+xml&quot;</span> <span class="hljs-attr">href</span>=<span class="hljs-string">&quot;/vite.svg&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;viewport&quot;</span> <span class="hljs-attr">content</span>=<span class="hljs-string">&quot;width=device-width, initial-scale=1.0&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>Vite + Vue<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">head</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">body</span>&gt;</span>
+    <span class="hljs-comment">&lt;!-- &lt;div id=&quot;app&quot;&gt;&lt;/div&gt; --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;module&quot;</span> <span class="hljs-attr">src</span>=<span class="hljs-string">&quot;/src/main.js&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">body</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span>
+</code></pre></div><ul>
+<li>.../my-vue-app/.env.development</li>
+</ul>
+<div class="snippet"><div class="toolbar">env<button type="button">Copy</button></div><pre><code>VITE_SDK_NAME=sdk.myApp.development
+VITE_SDK_ENV=development
+VITE_SDK_EMBED_NAME=test-app-embed.js
+VITE_SDK_APP_ID=myApp-instance
+VITE_SDK_APP_VERSION=v0.0.1
+
+VITE_SDK_DEMO=demo
+VITE_SDK_SRC_MAIN_JS=src/main.js
+</code></pre></div><ul>
+<li>.../my-vue-app/.env.production</li>
+</ul>
+<div class="snippet"><div class="toolbar">env<button type="button">Copy</button></div><pre><code>VITE_SDK_NAME=sdk.myApp
+VITE_SDK_ENV=production
+VITE_SDK_EMBED_NAME=test-app-embed.js
+VITE_SDK_APP_ID=myApp-instance
+VITE_SDK_APP_VERSION=v0.0.1
+
+VITE_SDK_DEMO=demo
+VITE_SDK_SRC_MAIN_JS=src/main.js
+</code></pre></div><ul>
+<li>.../my-vue-app/.env.staging</li>
+</ul>
+<div class="snippet"><div class="toolbar">env<button type="button">Copy</button></div><pre><code>VITE_SDK_NAME=sdk.myApp.staging
+VITE_SDK_ENV=staging
+VITE_SDK_EMBED_NAME=test-app-embed.js
+VITE_SDK_APP_ID=myApp-instance
+VITE_SDK_APP_VERSION=v0.0.1
+
+VITE_SDK_DEMO=demo
+VITE_SDK_SRC_MAIN_JS=src/main.js
+</code></pre></div><ul>
+<li>.../my-vue-app/src/embed.dev.js</li>
+</ul>
+<div class="snippet"><div class="toolbar">javascript<button type="button">Copy</button></div><pre><code><span class="hljs-comment">/* eslint-disable no-undef */</span>
+
+<span class="hljs-keyword">const</span> id = process.<span class="hljs-property">env</span>.<span class="hljs-property">VITE_SDK_NAME</span>;
+<span class="hljs-keyword">const</span> srcMainJs = process.<span class="hljs-property">env</span>.<span class="hljs-property">VITE_SDK_SRC_MAIN_JS</span>;
+<span class="hljs-keyword">const</span> mainElement = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">getElementById</span>(id);
+<span class="hljs-keyword">if</span> (mainElement === <span class="hljs-literal">null</span> || !mainElement) {
+  <span class="hljs-keyword">const</span> scriptManifest = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&quot;script&quot;</span>);
+  scriptManifest.<span class="hljs-property">id</span> = id;
+  scriptManifest.<span class="hljs-property">type</span> = <span class="hljs-string">&quot;module&quot;</span>;
+  scriptManifest.<span class="hljs-property">src</span> = <span class="hljs-string">`<span class="hljs-subst">${<span class="hljs-keyword">new</span> URL(<span class="hljs-variable language_">document</span>.currentScript.src).origin}</span>/<span class="hljs-subst">${srcMainJs}</span>`</span>;
+
+  <span class="hljs-keyword">const</span> regexMobileUserAgent =
+    <span class="hljs-regexp">/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Windows Phone|Phone/i</span>;
+  <span class="hljs-keyword">if</span> (regexMobileUserAgent.<span class="hljs-title function_">test</span>(navigator.<span class="hljs-property">userAgent</span>)) {
+    <span class="hljs-built_in">setTimeout</span>(<span class="hljs-keyword">function</span> (<span class="hljs-params"></span>) {
+      <span class="hljs-variable language_">document</span>.<span class="hljs-property">head</span>.<span class="hljs-title function_">appendChild</span>(scriptManifest);
+    }, <span class="hljs-number">1500</span>);
+  } <span class="hljs-keyword">else</span> {
+    <span class="hljs-variable language_">document</span>.<span class="hljs-property">head</span>.<span class="hljs-title function_">appendChild</span>(scriptManifest);
+  }
+}
+</code></pre></div><ul>
+<li>.../my-vue-app/src/embed.js</li>
+</ul>
+<div class="snippet"><div class="toolbar">javascript<button type="button">Copy</button></div><pre><code><span class="hljs-comment">/* eslint-disable no-undef */</span>
+<span class="hljs-comment">// noinspection JSFileReferences</span>
+
+<span class="hljs-keyword">import</span> manifest <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;../dist/.vite/manifest.json&quot;</span>;
+
+<span class="hljs-keyword">const</span> id = process.<span class="hljs-property">env</span>.<span class="hljs-property">VITE_SDK_NAME</span>;
+<span class="hljs-keyword">const</span> mainElement = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">getElementById</span>(id);
+<span class="hljs-keyword">if</span> (mainElement === <span class="hljs-literal">null</span> || !mainElement) {
+  <span class="hljs-keyword">const</span> scriptManifest = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&quot;script&quot;</span>);
+  scriptManifest.<span class="hljs-property">id</span> = id;
+  scriptManifest.<span class="hljs-property">type</span> = <span class="hljs-string">&quot;module&quot;</span>;
+
+  <span class="hljs-keyword">const</span> { src } = <span class="hljs-variable language_">document</span>.<span class="hljs-property">currentScript</span>;
+  <span class="hljs-keyword">const</span> search = <span class="hljs-keyword">new</span> <span class="hljs-title function_">URL</span>(src).<span class="hljs-property">search</span>;
+  <span class="hljs-keyword">const</span> embedName = process.<span class="hljs-property">env</span>.<span class="hljs-property">VITE_SDK_EMBED_NAME</span>;
+  <span class="hljs-keyword">const</span> mainName = manifest[<span class="hljs-string">&quot;src/main.js&quot;</span>].<span class="hljs-property">file</span>;
+  scriptManifest.<span class="hljs-property">src</span> = src.<span class="hljs-title function_">replace</span>(embedName, mainName).<span class="hljs-title function_">replace</span>(search, <span class="hljs-string">&quot;&quot;</span>);
+
+  <span class="hljs-keyword">const</span> regexMobileUserAgent =
+    <span class="hljs-regexp">/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Windows Phone|Phone/i</span>;
+  <span class="hljs-keyword">if</span> (regexMobileUserAgent.<span class="hljs-title function_">test</span>(navigator.<span class="hljs-property">userAgent</span>)) {
+    <span class="hljs-built_in">setTimeout</span>(<span class="hljs-keyword">function</span> (<span class="hljs-params"></span>) {
+      <span class="hljs-variable language_">document</span>.<span class="hljs-property">head</span>.<span class="hljs-title function_">appendChild</span>(scriptManifest);
+    }, <span class="hljs-number">1500</span>);
+  } <span class="hljs-keyword">else</span> {
+    <span class="hljs-variable language_">document</span>.<span class="hljs-property">head</span>.<span class="hljs-title function_">appendChild</span>(scriptManifest);
+  }
+}
+</code></pre></div><ul>
+<li>.../my-vue-app/src/main.js</li>
+</ul>
+<div class="snippet"><div class="toolbar">javascript<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">import</span> { createApp } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;vue&quot;</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-title class_">App</span> <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;./App.vue&quot;</span>;
+
+<span class="hljs-keyword">if</span> (<span class="hljs-keyword">import</span>.<span class="hljs-property">meta</span>.<span class="hljs-property">env</span>.<span class="hljs-property">DEV</span>) <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">clear</span>();
+
+<span class="hljs-title function_">createApp</span>(<span class="hljs-title class_">App</span>).<span class="hljs-title function_">mount</span>(<span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&quot;div&quot;</span>));
+</code></pre></div><ul>
+<li>.../my-vue-app/src/App.vue</li>
+</ul>
+<div class="snippet"><div class="toolbar">vue<button type="button">Copy</button></div><pre><code><span class="hljs-comment">&lt;!--suppress JSUnresolvedReference --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">setup</span>&gt;</span><span class="language-javascript">
+<span class="hljs-keyword">import</span> { onMounted } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;vue&quot;</span>;
+
+<span class="hljs-title function_">onMounted</span>(<span class="hljs-function">() =&gt;</span> {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;Hello World!&quot;</span>);
+});
+</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">template</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">teleport</span> <span class="hljs-attr">to</span>=<span class="hljs-string">&quot;html&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">div</span> <span class="hljs-attr">:class</span>=<span class="hljs-string">&quot;[$style[&#x27;hello&#x27;]]&quot;</span>&gt;</span>Hello World!<span class="hljs-tag">&lt;/<span class="hljs-name">div</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">teleport</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">template</span>&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">style</span> <span class="hljs-attr">module</span>&gt;</span><span class="language-css">
+<span class="hljs-selector-class">.hello</span> {
+  <span class="hljs-attribute">color</span>: gray;
+  <span class="hljs-attribute">text-decoration</span>: none;
+}
+
+<span class="hljs-selector-class">.hello</span><span class="hljs-selector-pseudo">:hover</span> {
+  <span class="hljs-attribute">color</span>: aqua;
+  <span class="hljs-attribute">text-decoration</span>: underline;
+}
+</span><span class="hljs-tag">&lt;/<span class="hljs-name">style</span>&gt;</span>
+</code></pre></div><ul>
+<li>.../my-vue-app/webpack/embed.dev.js</li>
+</ul>
+<div class="snippet"><div class="toolbar">javascript<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">const</span> { merge } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;webpack-merge&quot;</span>);
+<span class="hljs-keyword">const</span> <span class="hljs-title class_">Dotenv</span> = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;dotenv-webpack&quot;</span>);
+
+<span class="hljs-keyword">const</span> dotConfig = { <span class="hljs-attr">path</span>: <span class="hljs-string">&quot;./.env.development&quot;</span> };
+
+<span class="hljs-keyword">switch</span> (process.<span class="hljs-property">env</span>.<span class="hljs-property">WEBPACK_SET_ENV</span>) {
+  <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;production&quot;</span>:
+    dotConfig.<span class="hljs-property">path</span> = <span class="hljs-string">&quot;./.env.production&quot;</span>;
+    <span class="hljs-keyword">break</span>;
+  <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;staging&quot;</span>:
+    dotConfig.<span class="hljs-property">path</span> = <span class="hljs-string">&quot;./.env.staging&quot;</span>;
+    <span class="hljs-keyword">break</span>;
+  <span class="hljs-attr">default</span>:
+    dotConfig.<span class="hljs-property">path</span> = <span class="hljs-string">&quot;./.env.development&quot;</span>;
+    <span class="hljs-keyword">break</span>;
+}
+
+<span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;dotenv&quot;</span>).<span class="hljs-title function_">config</span>(dotConfig);
+
+<span class="hljs-keyword">const</span> chunkLoadingGlobal = process.<span class="hljs-property">env</span>.<span class="hljs-property">VITE_SDK_NAME</span>?.<span class="hljs-title function_">toString</span>() + <span class="hljs-string">&quot;-embed-dev&quot;</span>;
+<span class="hljs-keyword">const</span> filename = process.<span class="hljs-property">env</span>.<span class="hljs-property">VITE_SDK_EMBED_NAME</span>?.<span class="hljs-title function_">toString</span>() || <span class="hljs-string">&quot;embed.js&quot;</span>;
+
+<span class="hljs-variable language_">module</span>.<span class="hljs-property">exports</span> = <span class="hljs-title function_">merge</span>(<span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;./webpack.app.js&quot;</span>), {
+  <span class="hljs-attr">entry</span>: <span class="hljs-string">&quot;./src/embed.dev.js&quot;</span>,
+  <span class="hljs-attr">mode</span>: <span class="hljs-string">&quot;development&quot;</span>,
+  <span class="hljs-attr">devtool</span>: <span class="hljs-string">&quot;inline-source-map&quot;</span>,
+  <span class="hljs-attr">output</span>: {
+    filename,
+    chunkLoadingGlobal,
+  },
+  <span class="hljs-attr">plugins</span>: [<span class="hljs-keyword">new</span> <span class="hljs-title class_">Dotenv</span>(dotConfig)],
+});
+</code></pre></div><ul>
+<li>.../my-vue-app/webpack/embed.prod.js</li>
+</ul>
+<div class="snippet"><div class="toolbar">javascript<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">const</span> { merge } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;webpack-merge&quot;</span>);
+<span class="hljs-keyword">const</span> <span class="hljs-title class_">Dotenv</span> = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;dotenv-webpack&quot;</span>);
+
+<span class="hljs-keyword">const</span> dotConfig = { <span class="hljs-attr">path</span>: <span class="hljs-string">&quot;./.env.development&quot;</span> };
+
+<span class="hljs-keyword">switch</span> (process.<span class="hljs-property">env</span>.<span class="hljs-property">WEBPACK_SET_ENV</span>) {
+  <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;production&quot;</span>:
+    dotConfig.<span class="hljs-property">path</span> = <span class="hljs-string">&quot;./.env.production&quot;</span>;
+    <span class="hljs-keyword">break</span>;
+  <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;staging&quot;</span>:
+    dotConfig.<span class="hljs-property">path</span> = <span class="hljs-string">&quot;./.env.staging&quot;</span>;
+    <span class="hljs-keyword">break</span>;
+  <span class="hljs-attr">default</span>:
+    dotConfig.<span class="hljs-property">path</span> = <span class="hljs-string">&quot;./.env.development&quot;</span>;
+    <span class="hljs-keyword">break</span>;
+}
+
+<span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;dotenv&quot;</span>).<span class="hljs-title function_">config</span>(dotConfig);
+
+<span class="hljs-keyword">const</span> chunkLoadingGlobal = process.<span class="hljs-property">env</span>.<span class="hljs-property">VITE_SDK_NAME</span>?.<span class="hljs-title function_">toString</span>() + <span class="hljs-string">&quot;-embed&quot;</span>;
+<span class="hljs-keyword">const</span> filename = process.<span class="hljs-property">env</span>.<span class="hljs-property">VITE_SDK_EMBED_NAME</span>?.<span class="hljs-title function_">toString</span>() || <span class="hljs-string">&quot;embed.js&quot;</span>;
+
+<span class="hljs-variable language_">module</span>.<span class="hljs-property">exports</span> = <span class="hljs-title function_">merge</span>(<span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;./webpack.app.js&quot;</span>), {
+  <span class="hljs-attr">entry</span>: <span class="hljs-string">&quot;./src/embed.js&quot;</span>,
+  <span class="hljs-attr">mode</span>: <span class="hljs-string">&quot;production&quot;</span>,
+  <span class="hljs-attr">devtool</span>: <span class="hljs-literal">false</span>,
+  <span class="hljs-attr">output</span>: {
+    filename,
+    chunkLoadingGlobal,
+  },
+  <span class="hljs-attr">plugins</span>: [<span class="hljs-keyword">new</span> <span class="hljs-title class_">Dotenv</span>(dotConfig)],
+});
+</code></pre></div><ul>
+<li>.../my-vue-app/webpack/webpack.app.js</li>
+</ul>
+<div class="snippet"><div class="toolbar">javascript<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">const</span> path = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;path&quot;</span>);
+<span class="hljs-keyword">const</span> { <span class="hljs-title class_">DefinePlugin</span> } = <span class="hljs-built_in">require</span>(<span class="hljs-string">&quot;webpack&quot;</span>);
+
+<span class="hljs-variable language_">module</span>.<span class="hljs-property">exports</span> = {
+  <span class="hljs-attr">output</span>: {
+    <span class="hljs-attr">path</span>: path.<span class="hljs-title function_">join</span>(__dirname, <span class="hljs-string">&quot;../dist&quot;</span>),
+    <span class="hljs-attr">publicPath</span>: <span class="hljs-string">&quot;/&quot;</span>,
+  },
+  <span class="hljs-attr">resolve</span>: {
+    <span class="hljs-attr">alias</span>: {
+      <span class="hljs-string">&quot;@&quot;</span>: path.<span class="hljs-title function_">join</span>(__dirname, <span class="hljs-string">&quot;../src&quot;</span>),
+    },
+    <span class="hljs-attr">extensions</span>: [<span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;.ts&quot;</span>, <span class="hljs-string">&quot;.tsx&quot;</span>, <span class="hljs-string">&quot;.js&quot;</span>, <span class="hljs-string">&quot;.jsx&quot;</span>, <span class="hljs-string">&quot;.vue&quot;</span>, <span class="hljs-string">&quot;.json&quot;</span>],
+  },
+  <span class="hljs-attr">module</span>: {
+    <span class="hljs-attr">rules</span>: [
+      {
+        <span class="hljs-attr">test</span>: <span class="hljs-regexp">/\.js$/</span>,
+        <span class="hljs-attr">exclude</span>: <span class="hljs-regexp">/node_modules/</span>,
+        <span class="hljs-attr">loader</span>: <span class="hljs-string">&quot;esbuild-loader&quot;</span>,
+        <span class="hljs-attr">options</span>: {
+          <span class="hljs-attr">loader</span>: <span class="hljs-string">&quot;jsx&quot;</span>,
+        },
+      },
+    ],
+  },
+  <span class="hljs-attr">plugins</span>: [
+    <span class="hljs-keyword">new</span> <span class="hljs-title class_">DefinePlugin</span>({
+      <span class="hljs-attr">__VUE_OPTIONS_API__</span>: <span class="hljs-literal">false</span>,
+      <span class="hljs-attr">__VUE_PROD_DEVTOOLS__</span>: <span class="hljs-literal">false</span>,
+    }),
+  ],
+};
+</code></pre></div><ul>
+<li>.../my-vue-app/build-deploy.js</li>
+</ul>
+<div class="snippet"><div class="toolbar">javascript<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">import</span> { exec } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:child_process&quot;</span>;
+<span class="hljs-keyword">import</span> { promisify } <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:util&quot;</span>;
+<span class="hljs-keyword">import</span> fs <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:fs&quot;</span>;
+
+<span class="hljs-keyword">const</span> execAsync = <span class="hljs-title function_">promisify</span>(exec);
+
+<span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">main</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">const</span> scriptName = process.<span class="hljs-property">argv</span>[<span class="hljs-number">2</span>];
+  <span class="hljs-keyword">if</span> (!scriptName) {
+    <span class="hljs-keyword">return</span>;
+  }
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`Start build <span class="hljs-subst">${scriptName}</span>...`</span>);
+  <span class="hljs-keyword">const</span> { stdoutCms, stderrCms } = <span class="hljs-keyword">await</span> <span class="hljs-title function_">execAsync</span>(<span class="hljs-string">`npm run <span class="hljs-subst">${scriptName}</span>`</span>);
+  <span class="hljs-keyword">if</span> (stdoutCms) <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(stdoutCms);
+  <span class="hljs-keyword">if</span> (stderrCms) <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">error</span>(stderrCms);
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`Finished build <span class="hljs-subst">${scriptName}</span>!`</span>);
+
+  <span class="hljs-keyword">const</span> deployFolder = process.<span class="hljs-property">argv</span>[<span class="hljs-number">3</span>];
+  <span class="hljs-keyword">if</span> (!deployFolder) {
+    <span class="hljs-keyword">return</span>;
+  }
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`Start remove <span class="hljs-subst">${deployFolder}</span> theme-extension/assets...`</span>);
+  <span class="hljs-keyword">try</span> {
+    fs.<span class="hljs-title function_">rmSync</span>(<span class="hljs-string">`<span class="hljs-subst">${deployFolder}</span>/extensions/theme-extension/assets`</span>, {
+      <span class="hljs-attr">recursive</span>: <span class="hljs-literal">true</span>,
+      <span class="hljs-attr">force</span>: <span class="hljs-literal">true</span>,
+    });
+  } <span class="hljs-keyword">catch</span> {}
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`Finished remove <span class="hljs-subst">${deployFolder}</span> theme-extension/assets!`</span>);
+
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`Start copy dist to <span class="hljs-subst">${deployFolder}</span> theme-extension/assets...`</span>);
+  <span class="hljs-keyword">try</span> {
+    fs.<span class="hljs-title function_">cpSync</span>(<span class="hljs-string">&quot;dist&quot;</span>, <span class="hljs-string">`<span class="hljs-subst">${deployFolder}</span>/extensions/theme-extension/assets`</span>, {
+      <span class="hljs-attr">recursive</span>: <span class="hljs-literal">true</span>,
+      <span class="hljs-attr">force</span>: <span class="hljs-literal">true</span>,
+    });
+  } <span class="hljs-keyword">catch</span> {}
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">`Finished copy dist to <span class="hljs-subst">${deployFolder}</span> theme-extension/assets!`</span>);
+
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;Begin deploy...&quot;</span>);
+}
+
+<span class="hljs-title function_">main</span>().<span class="hljs-title function_">catch</span>(<span class="hljs-variable language_">console</span>.<span class="hljs-property">error</span>);
+
+<span class="hljs-comment">// const sleep = (ms) =&gt; new Promise((resolve) =&gt; setTimeout(resolve, ms));</span>
+<span class="hljs-comment">// node build-deploy.js eb-build-dev</span>
+
+<span class="hljs-comment">/*
+    node build-deploy.js eb-build-dev
+*/</span>
+
+<span class="hljs-comment">/*
+    node build-deploy.js eb-build-staging staging-myapp
+    cd staging-myapp
+    npm i
+    npm i -g shopify
+    shopify app deploy
+    cd ..
+*/</span>
+
+<span class="hljs-comment">/*
+    node build-deploy.js eb-build-prod prod-myapp
+    cd prod-myapp
+    npm i
+    npm i -g shopify
+    shopify app deploy
+    cd ..
+*/</span>
+</code></pre></div><ul>
+<li>.../my-vue-app/improve.js</li>
+</ul>
+<div class="snippet"><div class="toolbar">javascript<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">import</span> fs <span class="hljs-keyword">from</span> <span class="hljs-string">&quot;node:fs&quot;</span>;
+
+<span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">main</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;Begin improve main.[build].js ...&quot;</span>);
+  <span class="hljs-keyword">const</span> manifest = fs.<span class="hljs-title function_">readFileSync</span>(<span class="hljs-string">&quot;dist/.vite/manifest.json&quot;</span>, {
+    <span class="hljs-attr">encoding</span>: <span class="hljs-string">&quot;utf-8&quot;</span>,
+  });
+  <span class="hljs-keyword">const</span> manifestJson = <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(manifest);
+  <span class="hljs-keyword">const</span> mainBuildPath = <span class="hljs-string">`dist/<span class="hljs-subst">${manifestJson[<span class="hljs-string">&quot;src/main.js&quot;</span>]?.file}</span>`</span>;
+  <span class="hljs-keyword">let</span> mainContent = fs.<span class="hljs-title function_">readFileSync</span>(mainBuildPath, {
+    <span class="hljs-attr">encoding</span>: <span class="hljs-string">&quot;utf-8&quot;</span>,
+  });
+  mainContent = mainContent.<span class="hljs-title function_">replace</span>(
+    <span class="hljs-regexp">/=function\(([A-z0-9]+)\){return&quot;\/&quot;\+\1},/g</span>,
+    <span class="hljs-string">&#x27;=function(e){const mU=new URL(import.meta.url);return(mU.origin+mU.pathname.replace(/\\/([^/]+)?.js/i,&quot;&quot;))+&quot;/&quot;+e},&#x27;</span>,
+  );
+  fs.<span class="hljs-title function_">writeFileSync</span>(mainBuildPath, mainContent);
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;Remove dist/.vite/manifest.json&quot;</span>);
+  <span class="hljs-keyword">try</span> {
+    fs.<span class="hljs-title function_">rmSync</span>(<span class="hljs-string">&quot;dist/.vite&quot;</span>, { <span class="hljs-attr">recursive</span>: <span class="hljs-literal">true</span>, <span class="hljs-attr">force</span>: <span class="hljs-literal">true</span> });
+  } <span class="hljs-keyword">catch</span> {}
+  <span class="hljs-variable language_">console</span>.<span class="hljs-title function_">log</span>(<span class="hljs-string">&quot;Finished improve main.[build].js !&quot;</span>);
+}
+
+<span class="hljs-title function_">main</span>().<span class="hljs-title function_">catch</span>(<span class="hljs-variable language_">console</span>.<span class="hljs-property">error</span>);
+
+<span class="hljs-comment">// const sleep = (ms) =&gt; new Promise((resolve) =&gt; setTimeout(resolve, ms));</span>
+<span class="hljs-comment">// node improve.js</span>
+
+<span class="hljs-comment">// dist/.vite/manifest.json</span>
+<span class="hljs-comment">// =function(e){return&quot;/&quot;+e},</span>
+<span class="hljs-comment">// =function\(([A-z0-9]+)\){return&quot;\/&quot;\+\1},</span>
+<span class="hljs-comment">// =function\(([A-z0-9]+)\){return&quot;\/&quot;\+([A-z0-9]+)},</span>
+<span class="hljs-comment">// =function(e){const mU=new URL(import.meta.url);return(mU.origin+mU.pathname.replace(/\/([^/]+)?.js/i,&quot;&quot;))+&quot;/&quot;+e},</span>
+</code></pre></div><ul>
+<li>.../my-vue-app/embed.sh</li>
+</ul>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code><span class="hljs-meta">#!/bin/bash</span>
+<span class="hljs-comment"># shellcheck disable=SC2164</span>
+<span class="hljs-built_in">cd</span> <span class="hljs-string">&quot;<span class="hljs-subst">$(dirname <span class="hljs-string">&quot;<span class="hljs-variable">$0</span>&quot;</span>)</span>&quot;</span>
+
+<span class="hljs-keyword">if</span> [ <span class="hljs-attr">-s</span> <span class="hljs-variable">$1</span> ]; <span class="hljs-keyword">then</span>
+  <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;have no env param: dev, staging, prod&quot;</span>
+  <span class="hljs-built_in">exit</span> 1
+<span class="hljs-keyword">else</span>
+  <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;<span class="hljs-variable">$1</span>&quot;</span> <span class="hljs-keyword">in</span>
+  <span class="hljs-string">&quot;dev&quot;</span>)
+    node build-deploy.js eb-build-dev
+    ;;
+  <span class="hljs-string">&quot;staging&quot;</span>)
+    node build-deploy.js eb-build-staging staging-myapp
+    <span class="hljs-built_in">cd</span> staging-myapp
+    shopify app deploy
+    <span class="hljs-built_in">cd</span> ..
+    ;;
+  <span class="hljs-string">&quot;prod&quot;</span>)
+    node build-deploy.js eb-build-prod brand-myapp-salespop
+    <span class="hljs-built_in">cd</span> brand-myapp-salespop
+    shopify app deploy
+    <span class="hljs-built_in">cd</span> ..
+    ;;
+  *)
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;default env&quot;</span>
+    <span class="hljs-built_in">exit</span> 1
+    ;;
+  <span class="hljs-keyword">esac</span>
+<span class="hljs-keyword">fi</span>
+</code></pre></div><ul>
+<li>.../my-vue-app/deploy.sh</li>
+</ul>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code><span class="hljs-meta">#!/bin/bash</span>
+<span class="hljs-comment"># shellcheck disable=SC2164</span>
+<span class="hljs-built_in">cd</span> <span class="hljs-string">&quot;<span class="hljs-subst">$(dirname <span class="hljs-string">&quot;<span class="hljs-variable">$0</span>&quot;</span>)</span>&quot;</span>
+
+<span class="hljs-keyword">if</span> [ <span class="hljs-attr">-s</span> <span class="hljs-variable">$1</span> ]; <span class="hljs-keyword">then</span>
+  <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;have no env param: dev, staging, prod&quot;</span>
+  <span class="hljs-built_in">exit</span> 1
+<span class="hljs-keyword">else</span>
+  <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;<span class="hljs-variable">$1</span>&quot;</span> <span class="hljs-keyword">in</span>
+  <span class="hljs-string">&quot;dev&quot;</span>)
+    node build-deploy.js eb-build-dev
+    ;;
+  <span class="hljs-string">&quot;staging&quot;</span>)
+    node build-deploy.js eb-build-staging staging-myapp
+    <span class="hljs-built_in">cd</span> staging-myapp
+    npm i
+    npm i <span class="hljs-attr">-g</span> shopify
+    shopify app deploy
+    <span class="hljs-built_in">cd</span> ..
+    ;;
+  <span class="hljs-string">&quot;prod&quot;</span>)
+    node build-deploy.js eb-build-prod brand-myapp-salespop
+    <span class="hljs-built_in">cd</span> brand-myapp-salespop
+    npm i
+    npm i <span class="hljs-attr">-g</span> shopify
+    shopify app deploy
+    <span class="hljs-built_in">cd</span> ..
+    ;;
+  *)
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;default env&quot;</span>
+    <span class="hljs-built_in">exit</span> 1
+    ;;
+  <span class="hljs-keyword">esac</span>
+<span class="hljs-keyword">fi</span>
+</code></pre></div><hr>
+<h2 id="section-3">Run EMBED</h2>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code>bun prettier
+
+bun eb-run-dev
+bun eb-run-staging
+bun eb-run-prod
+</code></pre></div><h2 id="section-4">DEBUG EMBED</h2>
+<div class="snippet"><div class="toolbar">javascript<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">var</span> script = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&quot;script&quot;</span>);
+script.<span class="hljs-property">src</span> = <span class="hljs-string">&quot;https://localhost:8080/dist/test-app-embed.js&quot;</span>;
+<span class="hljs-variable language_">document</span>.<span class="hljs-property">head</span>.<span class="hljs-title function_">appendChild</span>(script);
+</code></pre></div><h2 id="section-5">Build Production</h2>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code>bun prettier
+
+bun eb-build-dev
+bun eb-build-staging
+bun eb-build-prod
+</code></pre></div><h2 id="section-6">Shopify Deploy</h2>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code>npm install <span class="hljs-attr">-g</span> @shopify/cli@latest
+shopify app init
+
+<span class="hljs-built_in">cd</span> staging-myapp
+shopify app generate extension
+
+<span class="hljs-built_in">rm</span> <span class="hljs-attr">-rf</span> extensions/theme-extension/**/*
+curl <span class="hljs-attr">-fsSL</span> https://manhavn.github.io/vite-vue-embed/app-embed.liquid | <span class="hljs-built_in">tee</span> extensions/theme-extension/blocks/app-embed.liquid
+
+<span class="hljs-built_in">cd</span> ..
+bun prettier
+
+sh deploy.sh staging
+sh deploy.sh prod
+
+sh embed.sh staging
+sh embed.sh prod
+</code></pre></div><h2 id="section-7">Firebase Deploy</h2>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code>npm install <span class="hljs-attr">-g</span> firebase-tools
+firebase login
+firebase init
+firebase init hosting
+<span class="hljs-comment">#✔ What do you want to use as your public directory? dist</span>
+<span class="hljs-comment">#✔ Configure as a single-page app (rewrite all urls to /index.html)? Yes</span>
+<span class="hljs-comment">#✔ Set up automatic builds and deploys with GitHub? No</span>
+<span class="hljs-comment">#✔  Wrote dist/index.html</span>
+bun eb-build-prod
+firebase deploy
+</code></pre></div><div class="snippet"><div class="toolbar">javascript<button type="button">Copy</button></div><pre><code><span class="hljs-keyword">var</span> script = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">createElement</span>(<span class="hljs-string">&quot;script&quot;</span>);
+script.<span class="hljs-property">src</span> = <span class="hljs-string">&quot;/test-app-embed.js&quot;</span>;
+<span class="hljs-variable language_">document</span>.<span class="hljs-property">head</span>.<span class="hljs-title function_">appendChild</span>(script);
+</code></pre></div><hr>
+<h2 id="section-8">Git Finish</h2>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code>bun prettier
+
+git add .
+git commit <span class="hljs-attr">-m</span> <span class="hljs-string">&quot;Finish&quot;</span>
+</code></pre></div></article>
+      </div>
+      <footer><a href="/#projects">← Back to projects</a><a href="#top">Back to top ↑</a></footer>
+    </main>
+  </body>
+</html>

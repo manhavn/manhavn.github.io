@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/assets/cat-BGq1YR5u.svg" />
+    <title>Shell scripts · manhavn</title>
+    <script>document.documentElement.classList.toggle('night', localStorage.getItem('theme') === 'dark')</script>
+    <script type="module" crossorigin src="/assets/guide-D1KZPG4D.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-wMinxHhO.js">
+    <link rel="stylesheet" crossorigin href="/assets/guide-D28MeNiu.css">
+  </head>
+  <body id="top">
+    <header><div class="shell">
+      <a class="logo" href="/"><img src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2022%2018'%20shape-rendering='crispEdges'%3e%3cpath%20fill='%23251b44'%20d='M2%201h3v1h2v2h8V2h2V1h3v7h1v2h1v4h-2v2h-3v1H5v-1H2v-2H0v-4h1V8h1z'/%3e%3cpath%20fill='%239468fc'%20d='M3%203h2v1h1v1h10V4h1V3h2v6h1v5h-2v1H4v-1H2V9h1z'/%3e%3cpath%20fill='%23c3a2ff'%20d='M3%208h1V6h14v2h1v5H3z'/%3e%3cpath%20fill='%23251b44'%20d='M5%208h2v4H5zm10%200h2v4h-2zm-6%203h1v1h2v-1h1v2H9z'/%3e%3cpath%20fill='%23ff95bc'%20d='M3%2012h2v1H3zm14%200h2v1h-2zM4%204h1v2H4zm13%200h1v2h-1z'/%3e%3c/svg%3e" alt="" width="36" />manhavn</a>
+      <a href="/#projects">← Projects</a>
+      <button class="theme" aria-label="Toggle dark mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/></svg></button>
+    </div></header>
+    <main class="shell">
+      <div class="cover"><span>manhavn / Guides</span><h1>Shell scripts</h1><a href="https://github.com/manhavn/manhavn.github.io/tree/main/SHELL-SCRIPTS">View on GitHub ↗</a></div>
+      <div class="layout">
+        <aside><nav></nav><details><summary>All guides</summary><a href="/vite-vue-embed/">Embedding Vue with Vite</a><a href="/dashboard-react-app/">Shopify dashboard with React</a><a href="/dashboard-vue-app/">Vue dashboard with TypeScript</a><a href="/get-shopify-shop-app-access-token/">Shopify app access tokens</a><a href="/MACOS-CONFIG-SHELL/">macOS shell configuration</a><a href="/SHELL-SCRIPTS/" aria-current="page">Shell scripts</a><a href="/linux-fstab-feature/">Linux mounts and setup</a><a href="/ASUS-B560-PRIME-PLUS-HACKINTOSH-SEQUOIA/">ASUS B560 · macOS Sequoia</a><a href="/DELL-Precision-5540-TAHOE-OC-1.0.6/">Dell Precision 5540 · macOS Tahoe</a><a href="/guides/tcptotcpgo/">tcptotcpgo</a><a href="/guides/blockbucket/">blockbucket</a><a href="/guides/quick-deploy/">quick-deploy</a><a href="/guides/tcptotcp/">tcptotcp</a><a href="/guides/blockbucketgo/">blockbucketgo</a><a href="/guides/otp2fa/">otp2fa</a></details></aside>
+        <article><h2 id="section-1">SHELL SCRIPTS</h2>
+<ul>
+<li>Bash Autosuggestions</li>
+</ul>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code> curl <span class="hljs-attr">-fsSL</span> https://manhavn.github.io/SHELL-SCRIPTS/install-bash-autosuggestions.sh | bash
+</code></pre></div><ul>
+<li>Zsh Autosuggestions</li>
+</ul>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code> curl <span class="hljs-attr">-fsSL</span> https://manhavn.github.io/SHELL-SCRIPTS/install-zsh-autosuggestions.sh | bash
+</code></pre></div><ul>
+<li>Allow SSH root login</li>
+</ul>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code> <span class="hljs-built_in">sudo</span> <span class="hljs-attr">-i</span>
+ passwd root
+ <span class="hljs-comment">#[sudo] password for linuxconfig:</span>
+ <span class="hljs-comment">#Enter new UNIX password:</span>
+ <span class="hljs-comment">#Retype new UNIX password:</span>
+ <span class="hljs-comment">#passwd: password updated successfully</span>
+ <span class="hljs-comment">#sudo sed -i &#x27;s/#PermitRootLogin prohibit-password/PermitRootLogin yes/&#x27; /etc/ssh/sshd_config</span>
+ <span class="hljs-comment">#sudo service ssh restart</span>
+
+ <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;PermitRootLogin yes&quot;</span> | <span class="hljs-built_in">tee</span> /etc/ssh/sshd_config.d/allow-root-login.conf
+ <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;PermitRootLogin yes&quot;</span> | <span class="hljs-built_in">sudo</span> <span class="hljs-built_in">tee</span> /etc/ssh/sshd_config.d/allow-root-login.conf
+ <span class="hljs-built_in">sudo</span> service ssh restart
+</code></pre></div><ul>
+<li>Ubuntu CLI install docker-ce (server): install-docker-ubuntu.sh</li>
+</ul>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code> curl <span class="hljs-attr">-fsSL</span> https://manhavn.github.io/SHELL-SCRIPTS/install-docker-ubuntu.sh | bash
+</code></pre></div><ul>
+<li>Create VPN (server): wireguard.sh</li>
+</ul>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code> curl <span class="hljs-attr">-fsSL</span> https://manhavn.github.io/SHELL-SCRIPTS/wireguard.sh | bash
+</code></pre></div><ul>
+<li>Connect VPN (local): wireguard-use.sh</li>
+<li><a href="https://www.wireguard.com/install/">https://www.wireguard.com/install/</a></li>
+<li><a href="https://play.google.com/store/apps/details?id=com.wireguard.android">https://play.google.com/store/apps/details?id=com.wireguard.android</a></li>
+<li><a href="https://apps.apple.com/us/app/wireguard/id1451685025">https://apps.apple.com/us/app/wireguard/id1451685025</a></li>
+</ul>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code> wget https://manhavn.github.io/SHELL-SCRIPTS/wireguard-use.sh
+ sh wireguard-use.sh
+</code></pre></div><ul>
+<li>RAM: swapfile-init.sh <code>+2G</code></li>
+</ul>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code> curl <span class="hljs-attr">-fsSL</span> https://manhavn.github.io/SHELL-SCRIPTS/swapfile-init.sh | bash
+</code></pre></div></article>
+      </div>
+      <footer><a href="/#projects">← Back to projects</a><a href="#top">Back to top ↑</a></footer>
+    </main>
+  </body>
+</html>

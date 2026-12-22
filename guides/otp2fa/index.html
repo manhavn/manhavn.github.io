@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/assets/cat-BGq1YR5u.svg" />
+    <title>otp2fa · manhavn</title>
+    <script>document.documentElement.classList.toggle('night', localStorage.getItem('theme') === 'dark')</script>
+    <script type="module" crossorigin src="/assets/guide-D1KZPG4D.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-wMinxHhO.js">
+    <link rel="stylesheet" crossorigin href="/assets/guide-D28MeNiu.css">
+  </head>
+  <body id="top">
+    <header><div class="shell">
+      <a class="logo" href="/"><img src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2022%2018'%20shape-rendering='crispEdges'%3e%3cpath%20fill='%23251b44'%20d='M2%201h3v1h2v2h8V2h2V1h3v7h1v2h1v4h-2v2h-3v1H5v-1H2v-2H0v-4h1V8h1z'/%3e%3cpath%20fill='%239468fc'%20d='M3%203h2v1h1v1h10V4h1V3h2v6h1v5h-2v1H4v-1H2V9h1z'/%3e%3cpath%20fill='%23c3a2ff'%20d='M3%208h1V6h14v2h1v5H3z'/%3e%3cpath%20fill='%23251b44'%20d='M5%208h2v4H5zm10%200h2v4h-2zm-6%203h1v1h2v-1h1v2H9z'/%3e%3cpath%20fill='%23ff95bc'%20d='M3%2012h2v1H3zm14%200h2v1h-2zM4%204h1v2H4zm13%200h1v2h-1z'/%3e%3c/svg%3e" alt="" width="36" />manhavn</a>
+      <a href="/#projects">← Projects</a>
+      <button class="theme" aria-label="Toggle dark mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/></svg></button>
+    </div></header>
+    <main class="shell">
+      <div class="cover"><span>manhavn / Guides</span><h1>otp2fa</h1><a href="https://github.com/manhavn/otp2fa">View on GitHub ↗</a></div>
+      <div class="layout">
+        <aside><nav><strong>On this page</strong><a href="#section-1">OTP2FA GitHub</a><a href="#section-2">Config</a><a href="#section-3">APP Shell Script</a><a href="#section-4">Docker</a></nav><details><summary>All guides</summary><a href="/vite-vue-embed/">Embedding Vue with Vite</a><a href="/dashboard-react-app/">Shopify dashboard with React</a><a href="/dashboard-vue-app/">Vue dashboard with TypeScript</a><a href="/get-shopify-shop-app-access-token/">Shopify app access tokens</a><a href="/MACOS-CONFIG-SHELL/">macOS shell configuration</a><a href="/SHELL-SCRIPTS/">Shell scripts</a><a href="/linux-fstab-feature/">Linux mounts and setup</a><a href="/ASUS-B560-PRIME-PLUS-HACKINTOSH-SEQUOIA/">ASUS B560 · macOS Sequoia</a><a href="/DELL-Precision-5540-TAHOE-OC-1.0.6/">Dell Precision 5540 · macOS Tahoe</a><a href="/guides/tcptotcpgo/">tcptotcpgo</a><a href="/guides/blockbucket/">blockbucket</a><a href="/guides/quick-deploy/">quick-deploy</a><a href="/guides/tcptotcp/">tcptotcp</a><a href="/guides/blockbucketgo/">blockbucketgo</a><a href="/guides/otp2fa/" aria-current="page">otp2fa</a></details></aside>
+        <article><h2 id="section-1"><a href="https://github.com/manhavn/otp2fa">OTP2FA GitHub</a></h2>
+<h2 id="section-2">Config</h2>
+<ul>
+<li>Config file: <code>env/global.env</code></li>
+</ul>
+<div class="snippet"><div class="toolbar">dotenv<button type="button">Copy</button></div><pre><code>TOTP_APP_ENV=prod
+TOTP_APP_RATE_COUNT=10
+
+TOTP_APP_DATABASE_FILENAME=totp.db
+TOTP_APP_QRCODE_FOLDER=qrcode/
+TOTP_APP_DATABASE_FOLDER=database/
+TOTP_APP_REGEX_WORD_FILENAME=[\p{L}\p{M}\p{N}]+
+TOTP_APP_DELIM_WORD_FILENAME=-
+</code></pre></div><h2 id="section-3">APP Shell Script</h2>
+<ul>
+<li>Create New 2FA</li>
+</ul>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code> go run createtotp.go <span class="hljs-attr">--issuer</span>=<span class="hljs-string">&quot;test.com&quot;</span> <span class="hljs-attr">--account</span>=<span class="hljs-string">&quot;hello@account.com&quot;</span> <span class="hljs-attr">--title</span>=<span class="hljs-string">&quot;Test Title&quot;</span>
+</code></pre></div><ul>
+<li>Scan QR CODE save 2FA account to database</li>
+</ul>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code> go run addauthenapptotp.go <span class="hljs-attr">--database</span>=<span class="hljs-string">&quot;totp.db&quot;</span> <span class="hljs-attr">--qrcode</span>=<span class="hljs-string">&quot;test-com-Test-Title-hello-account-com.png&quot;</span>
+</code></pre></div><ul>
+<li>Update 2FA account from database</li>
+</ul>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code> go run totpupdateaccount.go <span class="hljs-attr">--database</span>=<span class="hljs-string">&quot;totp.db&quot;</span>
+</code></pre></div><ul>
+<li>Re-generate QR CODE from database to new folder (default folder: --output=&quot;qrcode&quot;)</li>
+</ul>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code> go run totpgenqrcode.go <span class="hljs-attr">--database</span>=<span class="hljs-string">&quot;totp.db&quot;</span> <span class="hljs-attr">--output</span>=<span class="hljs-string">&quot;new-qrcode&quot;</span>
+</code></pre></div><ul>
+<li>Show OTP Code from 2FA account</li>
+</ul>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code> go run totpshowcode.go <span class="hljs-attr">--database</span>=<span class="hljs-string">&quot;totp.db&quot;</span>
+</code></pre></div><ul>
+<li>Remove 2FA account from database</li>
+</ul>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code> go run totpremoveaccount.go <span class="hljs-attr">--database</span>=<span class="hljs-string">&quot;totp.db&quot;</span>
+</code></pre></div><h2 id="section-4">Docker</h2>
+<ul>
+<li>Build docker image</li>
+</ul>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code> sh build-docker.sh
+</code></pre></div><ul>
+<li>TEST script</li>
+</ul>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code> <span class="hljs-comment"># add test folder</span>
+ <span class="hljs-built_in">mkdir</span> test_otp2fa; <span class="hljs-built_in">cd</span> test_otp2fa
+
+ <span class="hljs-comment"># CREATE global env</span>
+ <span class="hljs-built_in">mkdir</span> <span class="hljs-built_in">env</span>
+ <span class="hljs-built_in">echo</span> <span class="hljs-string">&#x27;TOTP_APP_ENV=prod
+TOTP_APP_RATE_COUNT=10
+TOTP_APP_DATABASE_FILENAME=totp.db
+TOTP_APP_QRCODE_FOLDER=qrcode/
+TOTP_APP_DATABASE_FOLDER=database/
+TOTP_APP_REGEX_WORD_FILENAME=[\p{L}\p{M}\p{N}]+
+TOTP_APP_DELIM_WORD_FILENAME=-
+&#x27;</span> &gt; <span class="hljs-built_in">env</span>/global.env
+
+ <span class="hljs-comment"># RUN container</span>
+ docker run <span class="hljs-attr">-d</span> <span class="hljs-attr">--name</span> otp2fa <span class="hljs-attr">-v</span> <span class="hljs-variable">${PWD}</span>/otp2fa/env:/app/env <span class="hljs-attr">-v</span> <span class="hljs-variable">${PWD}</span>/otp2fa/database:/app/database <span class="hljs-attr">-v</span> <span class="hljs-variable">${PWD}</span>/otp2fa/qrcode:/app/qrcode <span class="hljs-attr">-v</span> <span class="hljs-variable">${PWD}</span>/otp2fa/new-qrcode:/app/new-qrcode <span class="hljs-attr">-it</span> manhavn/otp2fa:v0.0.1
+ docker <span class="hljs-built_in">exec</span> otp2fa create <span class="hljs-attr">--issuer</span>=<span class="hljs-string">&quot;test.com&quot;</span> <span class="hljs-attr">--account</span>=<span class="hljs-string">&quot;hello@account.com&quot;</span> <span class="hljs-attr">--title</span>=<span class="hljs-string">&quot;Test Title&quot;</span>
+ docker <span class="hljs-built_in">exec</span> otp2fa load <span class="hljs-attr">--database</span>=<span class="hljs-string">&quot;totp.db&quot;</span> <span class="hljs-attr">--qrcode</span>=<span class="hljs-string">&quot;test-com-Test-Title-hello-account-com.png&quot;</span>
+ docker <span class="hljs-built_in">exec</span> <span class="hljs-attr">-it</span> otp2fa update <span class="hljs-attr">--database</span>=<span class="hljs-string">&quot;totp.db&quot;</span>
+ docker <span class="hljs-built_in">exec</span> <span class="hljs-attr">-it</span> otp2fa genqr <span class="hljs-attr">--database</span>=<span class="hljs-string">&quot;totp.db&quot;</span> <span class="hljs-attr">--output</span>=<span class="hljs-string">&quot;new-qrcode&quot;</span>
+ docker <span class="hljs-built_in">exec</span> <span class="hljs-attr">-it</span> otp2fa otp <span class="hljs-attr">--database</span>=<span class="hljs-string">&quot;totp.db&quot;</span>
+ docker <span class="hljs-built_in">exec</span> <span class="hljs-attr">-it</span> otp2fa remove <span class="hljs-attr">--database</span>=<span class="hljs-string">&quot;totp.db&quot;</span>
+</code></pre></div></article>
+      </div>
+      <footer><a href="/#projects">← Back to projects</a><a href="#top">Back to top ↑</a></footer>
+    </main>
+  </body>
+</html>

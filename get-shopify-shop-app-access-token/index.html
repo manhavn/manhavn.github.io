@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/assets/cat-BGq1YR5u.svg" />
+    <title>Shopify app access tokens · manhavn</title>
+    <script>document.documentElement.classList.toggle('night', localStorage.getItem('theme') === 'dark')</script>
+    <script type="module" crossorigin src="/assets/guide-D1KZPG4D.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-wMinxHhO.js">
+    <link rel="stylesheet" crossorigin href="/assets/guide-D28MeNiu.css">
+  </head>
+  <body id="top">
+    <header><div class="shell">
+      <a class="logo" href="/"><img src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2022%2018'%20shape-rendering='crispEdges'%3e%3cpath%20fill='%23251b44'%20d='M2%201h3v1h2v2h8V2h2V1h3v7h1v2h1v4h-2v2h-3v1H5v-1H2v-2H0v-4h1V8h1z'/%3e%3cpath%20fill='%239468fc'%20d='M3%203h2v1h1v1h10V4h1V3h2v6h1v5h-2v1H4v-1H2V9h1z'/%3e%3cpath%20fill='%23c3a2ff'%20d='M3%208h1V6h14v2h1v5H3z'/%3e%3cpath%20fill='%23251b44'%20d='M5%208h2v4H5zm10%200h2v4h-2zm-6%203h1v1h2v-1h1v2H9z'/%3e%3cpath%20fill='%23ff95bc'%20d='M3%2012h2v1H3zm14%200h2v1h-2zM4%204h1v2H4zm13%200h1v2h-1z'/%3e%3c/svg%3e" alt="" width="36" />manhavn</a>
+      <a href="/#projects">← Projects</a>
+      <button class="theme" aria-label="Toggle dark mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/></svg></button>
+    </div></header>
+    <main class="shell">
+      <div class="cover"><span>manhavn / Guides</span><h1>Shopify app access tokens</h1><a href="https://github.com/manhavn/manhavn.github.io/tree/main/get-shopify-shop-app-access-token">View on GitHub ↗</a></div>
+      <div class="layout">
+        <aside><nav></nav><details><summary>All guides</summary><a href="/vite-vue-embed/">Embedding Vue with Vite</a><a href="/dashboard-react-app/">Shopify dashboard with React</a><a href="/dashboard-vue-app/">Vue dashboard with TypeScript</a><a href="/get-shopify-shop-app-access-token/" aria-current="page">Shopify app access tokens</a><a href="/MACOS-CONFIG-SHELL/">macOS shell configuration</a><a href="/SHELL-SCRIPTS/">Shell scripts</a><a href="/linux-fstab-feature/">Linux mounts and setup</a><a href="/ASUS-B560-PRIME-PLUS-HACKINTOSH-SEQUOIA/">ASUS B560 · macOS Sequoia</a><a href="/DELL-Precision-5540-TAHOE-OC-1.0.6/">Dell Precision 5540 · macOS Tahoe</a><a href="/guides/tcptotcpgo/">tcptotcpgo</a><a href="/guides/blockbucket/">blockbucket</a><a href="/guides/quick-deploy/">quick-deploy</a><a href="/guides/tcptotcp/">tcptotcp</a><a href="/guides/blockbucketgo/">blockbucketgo</a><a href="/guides/otp2fa/">otp2fa</a></details></aside>
+        <article><h2 id="section-1">get-shopify-shop-app-access-token</h2>
+<ul>
+<li>
+<p>Config: <code>dev.shopify.com</code> &gt; <code>dashboard</code> &gt; <code>Apps</code> &gt; <code>Versions</code> &gt; <code>Create version</code></p>
+</li>
+<li>
+<p>App URL: <code>http://localhost:5173</code></p>
+</li>
+</ul>
+<p><img src="urls-app-url.png" alt="alt text"></p>
+<ul>
+<li>Access Scopes: <code>write_products,...</code></li>
+</ul>
+<p><img src="access-scopes.png" alt="alt text"></p>
+<ul>
+<li><code>Active version</code></li>
+</ul>
+<p><img src="image.png" alt="alt text"></p>
+<ul>
+<li>Config UI: <code>index.html</code> replace <code>content=&quot;xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx&quot;</code> ( from <code>dev.shopify.com</code> &gt; <code>dashboard</code> &gt; <code>Apps</code> &gt; <code>Settings</code> &gt; <code>Client ID</code> )</li>
+</ul>
+<div class="snippet"><div class="toolbar">html<button type="button">Copy</button></div><pre><code><span class="hljs-meta">&lt;!doctype <span class="hljs-keyword">html</span>&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">html</span> <span class="hljs-attr">lang</span>=<span class="hljs-string">&quot;en&quot;</span>&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">head</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">charset</span>=<span class="hljs-string">&quot;UTF-8&quot;</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;viewport&quot;</span> <span class="hljs-attr">content</span>=<span class="hljs-string">&quot;width=device-width, initial-scale=1.0&quot;</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">title</span>&gt;</span>get-shopify-shop-app-access-token<span class="hljs-tag">&lt;/<span class="hljs-name">title</span>&gt;</span>
+
+  <span class="hljs-comment">&lt;!-- Config your shopify-api-key in the meta tag, and the client_id input will be filled with the value of shopify-api-key --&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">meta</span> <span class="hljs-attr">name</span>=<span class="hljs-string">&quot;shopify-api-key&quot;</span> <span class="hljs-attr">content</span>=<span class="hljs-string">&quot;xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx&quot;</span> /&gt;</span>
+
+  <span class="hljs-comment">&lt;!-- Shopify App Bridge --&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">src</span>=<span class="hljs-string">&quot;https://cdn.shopify.com/shopifycloud/app-bridge.js&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">head</span>&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">body</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">h1</span>&gt;</span>Get shopify shop app access token<span class="hljs-tag">&lt;/<span class="hljs-name">h1</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">form</span> <span class="hljs-attr">onsubmit</span>=<span class="hljs-string">&quot;submitForm(event)&quot;</span>&gt;</span>
+    Client ID: ( from dev.shopify.com &gt; Dashboard &gt; Apps &gt; Settings &gt; Client ID )
+    <span class="hljs-tag">&lt;<span class="hljs-name">br</span> /&gt;</span>
+    Edit meta tag:
+    <span class="hljs-tag">&lt;<span class="hljs-name">br</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">span</span> <span class="hljs-attr">style</span>=<span class="hljs-string">&quot;color:red&quot;</span>&gt;</span>
+      &lt;<span class="hljs-tag">&lt;<span class="hljs-name">i</span>&gt;</span>meta<span class="hljs-tag">&lt;/<span class="hljs-name">i</span>&gt;</span> <span class="hljs-tag">&lt;<span class="hljs-name">i</span>&gt;</span>name=&quot;shopify-api-key&quot;<span class="hljs-tag">&lt;/<span class="hljs-name">i</span>&gt;</span> content=&quot;<span class="hljs-tag">&lt;<span class="hljs-name">b</span>&gt;</span>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx<span class="hljs-tag">&lt;/<span class="hljs-name">b</span>&gt;</span>&quot; <span class="hljs-tag">&lt;<span class="hljs-name">i</span>&gt;</span>/<span class="hljs-tag">&lt;/<span class="hljs-name">i</span>&gt;</span>&gt;
+    <span class="hljs-tag">&lt;/<span class="hljs-name">span</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;text&quot;</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;client_id&quot;</span> <span class="hljs-attr">readonly</span> <span class="hljs-attr">disabled</span> <span class="hljs-attr">style</span>=<span class="hljs-string">&quot;width: 300px&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">br</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">br</span> /&gt;</span>
+    Client Secret: <span class="hljs-tag">&lt;<span class="hljs-name">b</span> <span class="hljs-attr">style</span>=<span class="hljs-string">&quot;color: red&quot;</span>&gt;</span>required<span class="hljs-tag">&lt;/<span class="hljs-name">b</span>&gt;</span>
+    ( from dev.shopify.com &gt; Dashboard &gt; Apps &gt; Settings &gt; Secret )
+    <span class="hljs-tag">&lt;<span class="hljs-name">br</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">input</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;password&quot;</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;client_secret&quot;</span> <span class="hljs-attr">placeholder</span>=<span class="hljs-string">&quot;Input app client secret&quot;</span> <span class="hljs-attr">style</span>=<span class="hljs-string">&quot;width: 300px&quot;</span> <span class="hljs-attr">required</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">br</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">i</span> <span class="hljs-attr">style</span>=<span class="hljs-string">&quot;color: red&quot;</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">b</span>&gt;</span>Only Firefox Browser<span class="hljs-tag">&lt;/<span class="hljs-name">b</span>&gt;</span>
+      <span class="hljs-tag">&lt;<span class="hljs-name">br</span> /&gt;</span>
+      Check the network response for the access token, the response is blocked
+      by CORS policy, but you can see the response in the network tab.
+    <span class="hljs-tag">&lt;/<span class="hljs-name">i</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">br</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">br</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">button</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;submit&quot;</span>&gt;</span>Get Access Token<span class="hljs-tag">&lt;/<span class="hljs-name">button</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">form</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">br</span> /&gt;</span>
+  CURL Shell:
+  <span class="hljs-tag">&lt;<span class="hljs-name">br</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">textarea</span> <span class="hljs-attr">style</span>=<span class="hljs-string">&quot;width:100%;height:220px&quot;</span> <span class="hljs-attr">readonly</span> <span class="hljs-attr">id</span>=<span class="hljs-string">&quot;curl_shell&quot;</span>&gt;</span><span class="hljs-tag">&lt;/<span class="hljs-name">textarea</span>&gt;</span>
+
+  <span class="hljs-tag">&lt;<span class="hljs-name">script</span>&gt;</span><span class="language-javascript">
+    <span class="hljs-keyword">const</span> client_id = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">getElementById</span>(<span class="hljs-string">&quot;client_id&quot;</span>);
+    client_id.<span class="hljs-property">value</span> = <span class="hljs-variable language_">document</span>
+      .<span class="hljs-title function_">querySelector</span>(<span class="hljs-string">&#x27;meta[name=&quot;shopify-api-key&quot;]&#x27;</span>)
+      .<span class="hljs-title function_">getAttribute</span>(<span class="hljs-string">&quot;content&quot;</span>);
+    <span class="hljs-keyword">const</span> client_secret = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">getElementById</span>(<span class="hljs-string">&quot;client_secret&quot;</span>);
+    client_secret.<span class="hljs-property">onfocus</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params"></span>) { client_secret.<span class="hljs-property">value</span> = <span class="hljs-string">&quot;&quot;</span>; };
+    <span class="hljs-keyword">const</span> curl_shell = <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">getElementById</span>(<span class="hljs-string">&quot;curl_shell&quot;</span>);
+    curl_shell.<span class="hljs-property">onclick</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params"></span>) { <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">select</span>(); };
+    curl_shell.<span class="hljs-property">onfocus</span> = <span class="hljs-keyword">function</span> (<span class="hljs-params"></span>) { <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">select</span>(); };
+    curl_shell.<span class="hljs-property">value</span> = <span class="hljs-string">&quot;&quot;</span>;
+
+    <span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">submitForm</span>(<span class="hljs-params">event</span>) {
+      event.<span class="hljs-title function_">preventDefault</span>();
+      curl_shell.<span class="hljs-property">value</span> = <span class="hljs-string">&quot;&quot;</span>;
+
+      <span class="hljs-keyword">const</span> shop = <span class="hljs-variable language_">window</span>.<span class="hljs-property">shopify</span>?.<span class="hljs-property">config</span>.<span class="hljs-property">shop</span>;
+      <span class="hljs-keyword">const</span> idToken = <span class="hljs-keyword">await</span> <span class="hljs-variable language_">window</span>.<span class="hljs-property">shopify</span>?.<span class="hljs-title function_">idToken</span>();
+      <span class="hljs-keyword">const</span> url = <span class="hljs-string">`https://<span class="hljs-subst">${shop}</span>/admin/oauth/access_token`</span>;
+
+      <span class="hljs-keyword">const</span> formData = <span class="hljs-keyword">new</span> <span class="hljs-title class_">FormData</span>();
+      formData.<span class="hljs-title function_">append</span>(<span class="hljs-string">&quot;client_id&quot;</span>, client_id.<span class="hljs-property">value</span>);
+
+      formData.<span class="hljs-title function_">append</span>(<span class="hljs-string">&quot;client_secret&quot;</span>, client_secret.<span class="hljs-property">value</span>);
+
+      formData.<span class="hljs-title function_">append</span>(
+        <span class="hljs-string">&quot;grant_type&quot;</span>,
+        <span class="hljs-string">&quot;urn:ietf:params:oauth:grant-type:token-exchange&quot;</span>,
+      );
+      formData.<span class="hljs-title function_">append</span>(<span class="hljs-string">&quot;subject_token&quot;</span>, idToken);
+      formData.<span class="hljs-title function_">append</span>(
+        <span class="hljs-string">&quot;subject_token_type&quot;</span>,
+        <span class="hljs-string">&quot;urn:ietf:params:oauth:token-type:id_token&quot;</span>,
+      );
+      formData.<span class="hljs-title function_">append</span>(
+        <span class="hljs-string">&quot;requested_token_type&quot;</span>,
+        <span class="hljs-string">&quot;urn:shopify:params:oauth:token-type:offline-access-token&quot;</span>,
+      );
+      formData.<span class="hljs-title function_">append</span>(<span class="hljs-string">&quot;expiring&quot;</span>, <span class="hljs-string">&quot;0&quot;</span>);
+
+      <span class="hljs-keyword">const</span> curlShell = <span class="hljs-string">`curl -X POST &#x27;https://<span class="hljs-subst">${shop}</span>/admin/oauth/access_token&#x27; --data-urlencode &quot;client_id=<span class="hljs-subst">${client_id.value}</span>&quot; --data-urlencode &quot;client_secret=<span class="hljs-subst">${client_secret.value}</span>&quot; --data-urlencode &quot;grant_type=urn:ietf:params:oauth:grant-type:token-exchange&quot; --data-urlencode &quot;subject_token_type=urn:ietf:params:oauth:token-type:id_token&quot; --data-urlencode &quot;requested_token_type=urn:shopify:params:oauth:token-type:offline-access-token&quot; --data-urlencode &quot;expiring=0&quot; --data-urlencode &quot;subject_token=<span class="hljs-subst">${idToken}</span>&quot;`</span>;
+      curl_shell.<span class="hljs-property">value</span> = shop ? curlShell : <span class="hljs-string">&quot;&quot;</span>;
+
+      <span class="hljs-title function_">fetch</span>(url, { <span class="hljs-attr">method</span>: <span class="hljs-string">&quot;POST&quot;</span>, <span class="hljs-attr">body</span>: formData });
+
+      <span class="hljs-comment">// client_secret.value = &quot;&quot;;</span>
+      <span class="hljs-comment">/* alert(
+        &quot;Check the network response for the access token, the response is blocked by CORS policy, but you can see the response in the network tab.&quot;,
+      ); */</span>
+    }
+  </span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">body</span>&gt;</span>
+
+<span class="hljs-tag">&lt;/<span class="hljs-name">html</span>&gt;</span>
+</code></pre></div><ul>
+<li>Run http port <code>5173</code>, install app and open shop UI</li>
+</ul>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code>npx serve <span class="hljs-attr">-p</span> 5173
+</code></pre></div><ul>
+<li>Input app <code>client secret</code> ( from <code>dev.shopify.com</code> &gt; <code>dashboard</code> &gt; <code>Apps</code> &gt; <code>Settings</code> &gt; <code>Secret</code> )</li>
+<li>Open develop &gt; <code>Network</code> &gt; filter <code>/admin/oauth/access_token</code> &gt; <code>Response</code></li>
+</ul>
+<p><img src="get-token.png" alt="alt text"></p>
+</article>
+      </div>
+      <footer><a href="/#projects">← Back to projects</a><a href="#top">Back to top ↑</a></footer>
+    </main>
+  </body>
+</html>
