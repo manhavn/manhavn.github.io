@@ -1,0 +1,1 @@
+Khi người dùng muốn tạo hoặc cập nhật bài hướng dẫn trên website từ script, lệnh shell hay thư mục mã nguồn (kể cả “làm như Alpine Linux”), hãy đọc `skill://script-guide` và áp dụng ngay, không yêu cầu họ gọi tên skill. Nếu URI không khả dụng, đọc `.omp/skills/script-guide/SKILL.md`. Không áp dụng cho yêu cầu chỉ giải thích, chạy hoặc sửa script.
