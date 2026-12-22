@@ -1,6 +1,9 @@
 <script lang="ts">
   import { ArrowDown, ArrowUpRight } from '@lucide/svelte';
   import Pixel from './Pixel.svelte';
+  import Landscape from './Landscape.svelte';
+
+  let { dark }: { dark: boolean } = $props();
 </script>
 
 <section class="hero" id="home" aria-labelledby="name">
@@ -19,4 +22,5 @@
       </div>
     </div>
   </div>
+  <Landscape {dark} />
 </section>

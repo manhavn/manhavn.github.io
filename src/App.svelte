@@ -32,23 +32,54 @@
   onMount(() => {
     const timer = setInterval(() => time = clock.format(), 10000);
     const targets = sections.map(([id]) => document.getElementById(id)!);
-    function updateActive() {
-      const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
-      const selected = targets.find(section => `#${section.id}` === location.hash);
-      if (bottom) {
-        // Two short sections can share the same final scroll position.
-        active = selected && selected.getBoundingClientRect().top >= 65 ? selected.id : 'activity';
-      } else {
-        active = targets.findLast(section => section.getBoundingClientRect().top <= 110)?.id ?? 'home';
-      }
+    const header = document.querySelector('header')!;
+    const activity = document.getElementById('activity')!;
+    const stackSection = document.getElementById('stack')!;
+    let destination: HTMLElement | undefined;
+    let lastHash = '';
+    let wasAtEnd = false;
+
+    function followHash() {
+      // Only explicit links fire hashchange; scrolling uses replaceState.
+      lastHash = location.hash;
+      destination = targets.find(section => `#${section.id}` === lastHash);
+      if (destination) active = destination.id;
     }
+
+    function updateActive() {
+      // An instant anchor jump can scroll before the browser dispatches hashchange.
+      if (location.hash !== lastHash) return;
+      const top = header.offsetHeight;
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+      const activityInView = activity.getBoundingClientRect().bottom <= window.innerHeight
+        && stackSection.getBoundingClientRect().top < top - 1;
+      if (wasAtEnd && !atEnd) destination = undefined;
+      wasAtEnd = atEnd;
+
+      // Two anchors may share the last scroll position on tall screens.
+      const pinned = atEnd && destination && destination.getBoundingClientRect().top >= top - 1;
+      const marker = Math.max(top, window.innerHeight * .35);
+      const section = atEnd || activityInView
+        ? (pinned ? destination : activity)
+        : targets.findLast(target => target.getBoundingClientRect().top <= marker);
+      const id = section?.id ?? 'home';
+      if (id === active) return;
+      active = id;
+      lastHash = `#${id}`;
+      history.replaceState(history.state, '', lastHash);
+    }
+
+    followHash();
+    destination?.scrollIntoView({ behavior: 'instant' });
     updateActive();
     window.addEventListener('scroll', updateActive, { passive: true });
-    window.addEventListener('hashchange', updateActive);
+    window.addEventListener('resize', updateActive);
+    window.addEventListener('hashchange', followHash);
     return () => {
       clearInterval(timer);
       window.removeEventListener('scroll', updateActive);
-      window.removeEventListener('hashchange', updateActive);
+      window.removeEventListener('resize', updateActive);
+      window.removeEventListener('hashchange', followHash);
     };
   });
 </script>
@@ -85,7 +116,7 @@
   </header>
 
   <main>
-    <Me />
+    <Me {dark} />
     <Links />
     <section class="wrap block" id="stack">
       <div class="section-heading"><h2><Pixel icon="stack" />Tech stack</h2></div>

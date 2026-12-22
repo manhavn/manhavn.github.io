@@ -77,10 +77,25 @@ nav [aria-current]::after {
 
 /* Keep the cabin on the right and the lakeshore clear beneath the buttons. */
 .hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
   height: clamp(500px, 38.3vw, 640px);
-  background: var(--scene) center bottom / 125% 100% no-repeat;
-  image-rendering: pixelated;
   border-bottom: 2px solid var(--outline);
+}
+.landscape {
+  --anchor: 50%;
+  position: absolute;
+  z-index: -1;
+  left: var(--anchor);
+  transform: translateX(calc(-1 * var(--anchor)));
+  bottom: 0;
+  display: block;
+  width: 125%;
+  height: 100%;
+  background: var(--scene) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
 }
 .hero .wrap { height: 100%; display: flex; align-items: center; padding-bottom: 5%; }
 .greeting { gap: 10px; font: bold clamp(18px, 1.45vw, 23px)/1.4 var(--mono); }
@@ -139,12 +154,12 @@ footer span { margin-right: auto; }
 footer a { gap: 5px; font-weight: 700; }
 
 @media (min-width: 1800px) {
-  .hero { background-size: 100% 100%; }
+  .landscape { width: 100%; }
   .hero .wrap { padding-bottom: 80px; }
 }
 @media (max-width: 1120px) {
   .wrap { width: 90%; }
-  .hero { background-size: 139% 100%; background-position-x: 42%; }
+  .landscape { width: 139%; --anchor: 42%; }
   .card { padding: 19px; }
   .project h3 { font-size: 18px; gap: 10px; }
   .grid { gap: 17px; }
@@ -153,7 +168,8 @@ footer a { gap: 5px; font-weight: 700; }
   .clock { display: none; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bio { max-width: 22em; }
-  .hero { height: 458px; background-size: 146% 100%; background-position-x: 45%; }
+  .hero { height: 458px; }
+  .landscape { width: 146%; --anchor: 45%; }
   .hero .wrap { padding-bottom: 52px; }
 }
 @media (max-width: 760px) {
@@ -170,12 +186,14 @@ footer a { gap: 5px; font-weight: 700; }
   .hero {
     --sky: #e7e1ff;
     --landscape: clamp(246px, 64vw, 342px);
-    position: relative; height: auto; background: linear-gradient(var(--sky), #fcecff);
+    height: auto; background: linear-gradient(var(--sky), #fcecff);
   }
   .dark .hero { --sky: #181732; background: var(--sky); }
-  .hero::after {
-    content: ''; display: block; height: var(--landscape);
-    background: var(--scene) 79% bottom / auto 100% no-repeat;
+  .landscape {
+    --anchor: 79%;
+    position: relative;
+    height: var(--landscape);
+    width: calc(var(--landscape) * 640 / 196);
     mask-image: linear-gradient(transparent, black 21%);
   }
   .hero .wrap { padding: 42px 0 0; }
