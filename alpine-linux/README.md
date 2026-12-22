@@ -1,4 +1,4 @@
-Chọn **một trong hai cách**: tạo hệ thống cho Raspberry Pi 5 thật trên Ubuntu, hoặc dùng QEMU giả lập Pi 4 để cài và thử khởi động từ USB. Nếu Alpine đã chạy, bạn có thể đi thẳng đến phần thiết lập Bash hoặc [quản lý Wi-Fi trên Pi](#section-8) mà không cần cài lại.
+Chọn **một trong hai cách**: tạo hệ thống cho Raspberry Pi 5 thật trên Ubuntu, hoặc dùng QEMU giả lập Pi 4 để cài và thử khởi động từ USB. Nếu Alpine đã chạy, bạn có thể đi thẳng đến phần thiết lập Bash, [quản lý Wi-Fi trên Pi](#section-8) hoặc [điều khiển quạt PWM trên Pi 5](#section-13) mà không cần cài lại.
 
 Mỗi khối có thể sao chép trực tiếp vào terminal. Không cần lưu thành tệp `.sh`. Đọc toàn bộ khối trước khi chạy, nhất là các lệnh dùng `sudo`.
 
@@ -817,3 +817,237 @@ ip route show dev wlan0
 ```
 
 Đối chiếu `ssid` với mạng muốn dùng và tìm `wpa_state=COMPLETED`. Nếu Pi đã kết nối nhưng chưa truy cập được mạng, kiểm tra địa chỉ IPv4 và đường đi qua `wlan0`. Khi chuyển sang mạng khác, IP tĩnh, gateway và DNS đã đặt ở cách A có thể không còn phù hợp.
+
+## Điều khiển quạt PWM trên Pi 5
+
+Dùng trên **Raspberry Pi 5 thật** chạy Alpine Linux với OpenRC, quạt PWM cắm vào cổng **FAN**. Không dùng cho Pi 4 trong QEMU hay quạt nối trực tiếp vào nguồn 5 V. Đăng nhập bằng `root` trên Pi. Trong **sh hoặc Bash**, cài Bash và công cụ khóa `flock` nếu thiếu, rồi mở Bash:
+
+```shell
+apk add bash util-linux-misc
+command -v flock
+bash
+```
+
+### Xem nhiệt độ và thử mức quạt
+
+Dán toàn bộ khối sau vào **Bash**. Lệnh cuối chỉ đọc trạng thái. Thay vì yêu cầu lưu `fan.sh`, hàm `fan` tạo một bản tạm trong `/run` để Bash có thể sao chép chính chương trình khi chọn `setup`. Bản tạm được xóa khi lệnh kết thúc. Hàm chỉ tồn tại trong phiên Bash này.
+
+```shell
+fan() (
+    set -e
+    tmp=$(mktemp /run/rpi5-fan.XXXXXX)
+    trap 'rm -f "$tmp"' EXIT
+    cat > "$tmp" <<'FAN_PROGRAM'
+#!/bin/bash
+# Raspberry Pi 5, Alpine Linux/OpenRC, quạt PWM cổng FAN.
+set -euo pipefail
+export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+service=rpi5-fan
+program=/usr/local/bin/$service
+init=/etc/init.d/$service
+config=/etc/$service.level
+enabled=/etc/runlevels/default/$service
+snapshot=/run/$service.trips
+
+fail() { echo "Lỗi: $*" >&2; exit 1; }
+usage() { echo "Cách dùng: fan [status | set [0-4] | setup [0-4] | remove]"; }
+validate() { [[ $1 =~ ^[0-4]$ ]] || fail 'Chỉ chọn mức từ 0 đến 4.'; }
+
+find_fan() {
+    local d link id
+    zone='' fan='' hw='' trips=()
+    for d in /sys/class/thermal/thermal_zone*; do
+        if [[ -r $d/type && $(<"$d/type") == cpu-thermal ]]; then zone=$d; break; fi
+    done
+    [[ -n $zone && $(<"$zone/mode") == enabled ]] || fail 'Không tìm thấy vùng nhiệt CPU đang hoạt động.'
+    for link in "$zone"/cdev[0-9]*; do
+        [[ -L $link && $(<"$link/type") == pwm-fan ]] || continue
+        id=$(<"${link}_trip_point")
+        [[ $(<"$zone/trip_point_${id}_type") == active ]] || continue
+        fan=$link
+        trips+=("$zone/trip_point_${id}_temp")
+    done
+    [[ ${#trips[@]} == 4 && $(<"$fan/max_state") == 4 ]] || fail 'Cần quạt PWM với 4 ngưỡng active của Pi 5.'
+    for d in /sys/class/hwmon/hwmon*; do
+        if [[ -r $d/name && $(<"$d/name") == pwmfan ]]; then hw=$d; break; fi
+    done
+}
+
+boot_level() {
+    local level
+    [[ -f $config ]] || fail 'Chưa cấu hình khởi động.'
+    level=$(<"$config")
+    validate "$level"
+    echo "$level"
+}
+
+status() {
+    find_fan
+    local temp rpm='N/A' level=0 i
+    temp=$(<"$zone/temp")
+    if [[ -r $hw/fan1_input ]]; then rpm=$(<"$hw/fan1_input"); fi
+    if [[ -f $snapshot ]]; then
+        for i in 0 1 2 3; do
+            if [[ $(<"${trips[i]}") == $((1000*(i+1))) ]]; then level=$((i+1)); fi
+        done
+    fi
+    printf 'CPU: %d.%d°C | Quạt: %s/4 | %s RPM\n' "$((temp/1000))" "$((temp/100%10))" "$(<"$fan/cur_state")" "$rpm"
+    echo "Mức tối thiểu hiện tại: $level (0 = tự động)"
+    if [[ -L $enabled ]]; then
+        level=$(boot_level)
+        echo "Mức sau khi khởi động: $level (OpenRC)"
+    else
+        echo 'Sau khi khởi động: tự động (chưa setup)'
+    fi
+}
+
+apply_level() {
+    local level=$1 i target
+    local -a base
+    validate "$level"
+    exec 9>/run/rpi5-fan.lock
+    flock 9
+    if [[ $level == 0 && ! -f $snapshot ]]; then return 0; fi
+    find_fan
+    # /run is reset at boot. Never overwrite the original thresholds on a level change.
+    if [[ ! -f $snapshot ]]; then
+        for i in 0 1 2 3; do base[i]=$(<"${trips[i]}"); done
+        printf '%s\n' "${base[@]}" > "$snapshot.new"
+        mv "$snapshot.new" "$snapshot"
+    else
+        mapfile -t base < "$snapshot"
+    fi
+    for i in 0 1 2 3; do
+        [[ ${base[i]} =~ ^[0-9]+$ ]] && ((base[i] > 4000)) || fail 'Ngưỡng nhiệt gốc không hợp lệ.'
+    done
+    # Lower only active trips. The kernel still raises the fan at hotter trips;
+    # never disable the thermal zone or touch the critical trip.
+    for i in 3 2 1 0; do
+        if ((i >= level)) && [[ $(<"${trips[i]}") != "${base[i]}" ]]; then
+            echo "${base[i]}" > "${trips[i]}"
+        fi
+    done
+    for ((i=0; i<level; i++)); do
+        target=$((1000*(i+1)))
+        if [[ $(<"${trips[i]}") != "$target" ]]; then echo "$target" > "${trips[i]}"; fi
+    done
+    if ((level == 0)); then rm -f "$snapshot"; fi
+}
+
+choose_level() {
+    level=${1:-}
+    if [[ -z $level ]]; then
+        echo '0 = tự động | 1 = thấp | 2 = vừa | 3 = cao | 4 = tối đa'
+        echo 'Khi CPU nóng, hệ thống vẫn có thể tăng tốc cao hơn mức đã chọn.'
+        read -rp 'Chọn mức (Enter để hủy): ' level || exit 0
+        [[ -n $level ]] || exit 0
+    fi
+    validate "$level"
+}
+
+setup() {
+    find_fan
+    command -v rc-update >/dev/null && command -v rc-service >/dev/null || fail 'Cần OpenRC.'
+    if [[ ! $0 -ef $program ]]; then
+        mkdir -p /usr/local/bin
+        install -m 755 "$0" "$program"
+    fi
+    cat > "$init" <<'OPENRC'
+#!/sbin/openrc-run
+description="Raspberry Pi 5 CPU fan minimum level"
+depend() { after hwdrivers modules; }
+start() { /usr/local/bin/rpi5-fan boot; }
+stop() { /usr/local/bin/rpi5-fan set 0; }
+OPENRC
+    chmod 755 "$init"
+    echo "$level" > "$config.new"
+    mv "$config.new" "$config"
+    if [[ ! -L $enabled ]]; then rc-update add "$service" default; fi
+    rc-service "$service" restart
+    echo "Đã áp dụng và lưu mức $level cho các lần khởi động sau."
+}
+
+remove_setup() {
+    if [[ -x $init ]] && rc-service "$service" status >/dev/null 2>&1; then
+        rc-service "$service" stop
+    fi
+    apply_level 0
+    if [[ -L $enabled ]]; then rc-update del "$service" default; fi
+    rm -f "$init" "$config" "$program"
+    echo 'Đã xóa cấu hình khởi động và trả quạt về tự động.'
+}
+
+(( EUID == 0 )) || fail 'Hãy chạy bằng root trên Raspberry Pi 5.'
+[[ -r /proc/device-tree/model && $(tr -d '\000' < /proc/device-tree/model) == 'Raspberry Pi 5 '* ]] || fail 'Script dành cho Raspberry Pi 5.'
+action=${1:-}
+if [[ -z $action ]]; then
+    status
+    printf '\n%s\n' '1) Đặt mức tạm thời (đến lần reboot tiếp theo)'
+    echo '2) Setup / đổi mức mặc định mỗi lần khởi động'
+    echo '3) Xóa cấu hình và trả về tự động'
+    echo '0) Thoát'
+    read -rp 'Chọn chức năng: ' choice || exit 0
+    case $choice in
+        1) action=set ;;
+        2) action=setup ;;
+        3) read -rp 'Xóa cấu hình quạt đã cài [y/N]? ' confirm || exit 0
+           [[ $confirm == [yY] ]] || exit 0
+           action=remove ;;
+        0|'') exit 0 ;;
+        *) fail 'Lựa chọn không hợp lệ.' ;;
+    esac
+fi
+case $action in
+    status) status ;;
+    set) choose_level "${2:-}"; apply_level "$level"; echo "Đã áp dụng mức $level, không thay đổi cấu hình khởi động." ;;
+    setup) choose_level "${2:-}"; setup ;;
+    remove) remove_setup ;;
+    boot) level=$(boot_level); apply_level "$level" ;;
+    *) usage; exit 1 ;;
+esac
+FAN_PROGRAM
+    bash "$tmp" "$@"
+)
+fan status
+```
+
+Đọc `Quạt: …/4` để biết mức thực tế. `N/A` nghĩa là không đọc được cảm biến RPM, không nhất thiết quạt đã dừng. Nếu thiếu vùng nhiệt `cpu-thermal` đang bật hoặc bốn ngưỡng `active` của `pwm-fan`, kiểm tra lại kết nối và trình điều khiển trước khi tiếp tục.
+
+Trong **cùng phiên Bash**, chạy `fan` để mở menu. Chọn **1** để thử, **2** để lưu, **3** để gỡ (xác nhận bằng `y`) hoặc **0** để thoát. Khi được hỏi mức, nhấn Enter để hủy. Ví dụ thử mức vừa mà không lưu:
+
+```shell
+fan set 2
+fan status
+```
+
+Mức **0** trả quyền điều khiển cho kernel, không ép quạt dừng. Các mức **1–4** lần lượt là thấp, vừa, cao và tối đa. Đây là mức tối thiểu: CPU nóng lên thì quạt vẫn có thể quay nhanh hơn. Chương trình hạ các ngưỡng làm mát tương ứng xuống 1–4 °C, không đổi ngưỡng nhiệt nguy cấp.
+
+> Không xóa `/run/rpi5-fan.trips` hoặc dùng công cụ khác sửa ngưỡng nhiệt trong lúc thử. Tệp này giữ ngưỡng gốc để `fan set 0` khôi phục trong phiên khởi động hiện tại. Lệnh `set` không đổi mức đã lưu cho lần khởi động sau.
+
+### Lưu mức quạt với OpenRC
+
+Sau khi thử, trong **cùng phiên Bash**, thay `2` bằng mức muốn lưu. `setup` ghi đè chương trình `/usr/local/bin/rpi5-fan`, dịch vụ `/etc/init.d/rpi5-fan` và cấu hình `/etc/rpi5-fan.level`, thêm dịch vụ vào runlevel `default` rồi khởi động lại dịch vụ ngay.
+
+```shell
+fan setup 2
+fan status
+```
+
+Kiểm tra dòng `Mức sau khi khởi động: 2 (OpenRC)`. Sau lần khởi động tiếp theo, dùng **sh hoặc Bash** với quyền `root`, không cần dán lại hàm:
+
+```shell
+rc-service rpi5-fan status
+/usr/local/bin/rpi5-fan status
+```
+
+Dịch vụ phải báo `started`. Đối chiếu mức tối thiểu hiện tại với mức đã lưu, không dùng số RPM để suy ra mức cấu hình.
+
+### Gỡ dịch vụ và trả về tự động
+
+Nếu chỉ thử tạm thời, chạy `fan set 0` trong phiên Bash ban đầu. Nếu đã cài dịch vụ, lệnh `remove` dưới đây **xóa ngay cả chương trình, dịch vụ và cấu hình mà không hỏi lại**. Chạy bằng **sh hoặc Bash** với quyền `root` trên Pi:
+
+```shell
+/usr/local/bin/rpi5-fan remove
+```
+
+Dán lại khối định nghĩa `fan` trong Bash nếu đã đổi phiên. `fan status` phải báo mức tối thiểu `0` và `tự động (chưa setup)`.

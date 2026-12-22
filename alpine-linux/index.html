@@ -19,8 +19,8 @@
     <main class="shell">
       <div class="cover"><span>manhavn / Guides</span><h1>Alpine Linux · Raspberry Pi và QEMU</h1><a href="https://github.com/manhavn/manhavn.github.io/tree/main/alpine-linux">View on GitHub ↗</a></div>
       <div class="layout">
-        <aside><nav><strong>On this page</strong><a href="#section-1">Chuẩn bị trên Ubuntu</a><a href="#section-2">Cách A · Cài Alpine lên Raspberry Pi 5</a><a href="#section-3">Khởi động và kết nối SSH</a><a href="#section-4">Cách B · Chuẩn bị QEMU cho Pi 4</a><a href="#section-5">Mở trình cài bằng QEMU</a><a href="#section-6">Khởi động USB đã cài</a><a href="#section-7">Thiết lập Bash trong Alpine</a><a href="#section-8">Quản lý Wi-Fi trên Pi</a><a href="#section-9">Kiểm tra trước khi quét</a><a href="#section-10">Xem, thêm, xóa hoặc chuyển mạng</a><a href="#section-11">Theo dõi chuyển mạng và tìm lại Pi</a><a href="#section-12">Kiểm tra kết nối sau khi lưu</a></nav><details><summary>All guides</summary><a href="/alpine-linux/" aria-current="page">Alpine Linux · Raspberry Pi và QEMU</a><a href="/vite-vue-embed/">Embedding Vue with Vite</a><a href="/dashboard-react-app/">Shopify dashboard with React</a><a href="/dashboard-vue-app/">Vue dashboard with TypeScript</a><a href="/get-shopify-shop-app-access-token/">Shopify app access tokens</a><a href="/MACOS-CONFIG-SHELL/">macOS shell configuration</a><a href="/SHELL-SCRIPTS/">Shell scripts</a><a href="/linux-fstab-feature/">Linux mounts and setup</a><a href="/ASUS-B560-PRIME-PLUS-HACKINTOSH-SEQUOIA/">ASUS B560 · macOS Sequoia</a><a href="/DELL-Precision-5540-TAHOE-OC-1.0.6/">Dell Precision 5540 · macOS Tahoe</a><a href="/guides/tcptotcpgo/">tcptotcpgo</a><a href="/guides/blockbucket/">blockbucket</a><a href="/guides/quick-deploy/">quick-deploy</a><a href="/guides/tcptotcp/">tcptotcp</a><a href="/guides/blockbucketgo/">blockbucketgo</a><a href="/guides/otp2fa/">otp2fa</a></details></aside>
-        <article><p>Chọn <strong>một trong hai cách</strong>: tạo hệ thống cho Raspberry Pi 5 thật trên Ubuntu, hoặc dùng QEMU giả lập Pi 4 để cài và thử khởi động từ USB. Nếu Alpine đã chạy, bạn có thể đi thẳng đến phần thiết lập Bash hoặc <a href="#section-8">quản lý Wi-Fi trên Pi</a> mà không cần cài lại.</p>
+        <aside><nav><strong>On this page</strong><a href="#section-1">Chuẩn bị trên Ubuntu</a><a href="#section-2">Cách A · Cài Alpine lên Raspberry Pi 5</a><a href="#section-3">Khởi động và kết nối SSH</a><a href="#section-4">Cách B · Chuẩn bị QEMU cho Pi 4</a><a href="#section-5">Mở trình cài bằng QEMU</a><a href="#section-6">Khởi động USB đã cài</a><a href="#section-7">Thiết lập Bash trong Alpine</a><a href="#section-8">Quản lý Wi-Fi trên Pi</a><a href="#section-9">Kiểm tra trước khi quét</a><a href="#section-10">Xem, thêm, xóa hoặc chuyển mạng</a><a href="#section-11">Theo dõi chuyển mạng và tìm lại Pi</a><a href="#section-12">Kiểm tra kết nối sau khi lưu</a><a href="#section-13">Điều khiển quạt PWM trên Pi 5</a><a href="#section-14">Xem nhiệt độ và thử mức quạt</a><a href="#section-15">Lưu mức quạt với OpenRC</a><a href="#section-16">Gỡ dịch vụ và trả về tự động</a></nav><details><summary>All guides</summary><a href="/alpine-linux/" aria-current="page">Alpine Linux · Raspberry Pi và QEMU</a><a href="/vite-vue-embed/">Embedding Vue with Vite</a><a href="/dashboard-react-app/">Shopify dashboard with React</a><a href="/dashboard-vue-app/">Vue dashboard with TypeScript</a><a href="/get-shopify-shop-app-access-token/">Shopify app access tokens</a><a href="/MACOS-CONFIG-SHELL/">macOS shell configuration</a><a href="/SHELL-SCRIPTS/">Shell scripts</a><a href="/linux-fstab-feature/">Linux mounts and setup</a><a href="/ASUS-B560-PRIME-PLUS-HACKINTOSH-SEQUOIA/">ASUS B560 · macOS Sequoia</a><a href="/DELL-Precision-5540-TAHOE-OC-1.0.6/">Dell Precision 5540 · macOS Tahoe</a><a href="/guides/tcptotcpgo/">tcptotcpgo</a><a href="/guides/blockbucket/">blockbucket</a><a href="/guides/quick-deploy/">quick-deploy</a><a href="/guides/tcptotcp/">tcptotcp</a><a href="/guides/blockbucketgo/">blockbucketgo</a><a href="/guides/otp2fa/">otp2fa</a></details></aside>
+        <article><p>Chọn <strong>một trong hai cách</strong>: tạo hệ thống cho Raspberry Pi 5 thật trên Ubuntu, hoặc dùng QEMU giả lập Pi 4 để cài và thử khởi động từ USB. Nếu Alpine đã chạy, bạn có thể đi thẳng đến phần thiết lập Bash, <a href="#section-8">quản lý Wi-Fi trên Pi</a> hoặc <a href="#section-13">điều khiển quạt PWM trên Pi 5</a> mà không cần cài lại.</p>
 <p>Mỗi khối có thể sao chép trực tiếp vào terminal. Không cần lưu thành tệp <code>.sh</code>. Đọc toàn bộ khối trước khi chạy, nhất là các lệnh dùng <code>sudo</code>.</p>
 <blockquote>
 <p><strong>Cảnh báo mất dữ liệu:</strong> cài lên ổ thật sẽ xóa các phân vùng hiện có. Sao lưu trước, đối chiếu dung lượng, model và serial. Nếu chưa chắc chắn, hãy chọn chế độ tạo ảnh và không kết nối ổ đích.</p>
@@ -764,6 +764,209 @@ WIFI_MENU
 ip <span class="hljs-attr">-4</span> addr show dev wlan0
 ip route show dev wlan0
 </code></pre></div><p>Đối chiếu <code>ssid</code> với mạng muốn dùng và tìm <code>wpa_state=COMPLETED</code>. Nếu Pi đã kết nối nhưng chưa truy cập được mạng, kiểm tra địa chỉ IPv4 và đường đi qua <code>wlan0</code>. Khi chuyển sang mạng khác, IP tĩnh, gateway và DNS đã đặt ở cách A có thể không còn phù hợp.</p>
+<h2 id="section-13">Điều khiển quạt PWM trên Pi 5</h2>
+<p>Dùng trên <strong>Raspberry Pi 5 thật</strong> chạy Alpine Linux với OpenRC, quạt PWM cắm vào cổng <strong>FAN</strong>. Không dùng cho Pi 4 trong QEMU hay quạt nối trực tiếp vào nguồn 5 V. Đăng nhập bằng <code>root</code> trên Pi. Trong <strong>sh hoặc Bash</strong>, cài Bash và công cụ khóa <code>flock</code> nếu thiếu, rồi mở Bash:</p>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code>apk add bash util-linux-misc
+<span class="hljs-built_in">command</span> <span class="hljs-attr">-v</span> flock
+bash
+</code></pre></div><h3 id="section-14">Xem nhiệt độ và thử mức quạt</h3>
+<p>Dán toàn bộ khối sau vào <strong>Bash</strong>. Lệnh cuối chỉ đọc trạng thái. Thay vì yêu cầu lưu <code>fan.sh</code>, hàm <code>fan</code> tạo một bản tạm trong <code>/run</code> để Bash có thể sao chép chính chương trình khi chọn <code>setup</code>. Bản tạm được xóa khi lệnh kết thúc. Hàm chỉ tồn tại trong phiên Bash này.</p>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code>fan() (
+    <span class="hljs-built_in">set</span> <span class="hljs-attr">-e</span>
+    tmp=$(<span class="hljs-built_in">mktemp</span> /run/rpi5-fan.XXXXXX)
+    <span class="hljs-built_in">trap</span> <span class="hljs-string">&#x27;rm -f &quot;$tmp&quot;&#x27;</span> EXIT
+    <span class="hljs-built_in">cat</span> &gt; <span class="hljs-string">&quot;<span class="hljs-variable">$tmp</span>&quot;</span> &lt;&lt;<span class="hljs-string">&#x27;FAN_PROGRAM&#x27;</span>
+<span class="hljs-comment">#!/bin/bash</span>
+<span class="hljs-comment"># Raspberry Pi 5, Alpine Linux/OpenRC, quạt PWM cổng FAN.</span>
+<span class="hljs-built_in">set</span> <span class="hljs-attr">-euo</span> pipefail
+<span class="hljs-built_in">export</span> PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+service=rpi5-fan
+program=/usr/local/bin/<span class="hljs-variable">$service</span>
+init=/etc/init.d/<span class="hljs-variable">$service</span>
+config=/etc/<span class="hljs-variable">$service</span>.level
+enabled=/etc/runlevels/default/<span class="hljs-variable">$service</span>
+snapshot=/run/<span class="hljs-variable">$service</span>.trips
+
+<span class="hljs-function"><span class="hljs-title">fail</span></span>() { <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;Lỗi: $*&quot;</span> &gt;&amp;2; <span class="hljs-built_in">exit</span> 1; }
+<span class="hljs-function"><span class="hljs-title">usage</span></span>() { <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;Cách dùng: fan [status | set [0-4] | setup [0-4] | remove]&quot;</span>; }
+<span class="hljs-function"><span class="hljs-title">validate</span></span>() { [[ <span class="hljs-variable">$1</span> =~ ^[0-4]$ ]] || fail <span class="hljs-string">&#x27;Chỉ chọn mức từ 0 đến 4.&#x27;</span>; }
+
+<span class="hljs-function"><span class="hljs-title">find_fan</span></span>() {
+    <span class="hljs-built_in">local</span> d <span class="hljs-built_in">link</span> <span class="hljs-built_in">id</span>
+    zone=<span class="hljs-string">&#x27;&#x27;</span> fan=<span class="hljs-string">&#x27;&#x27;</span> hw=<span class="hljs-string">&#x27;&#x27;</span> trips=()
+    <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> /sys/class/thermal/thermal_zone*; <span class="hljs-keyword">do</span>
+        <span class="hljs-keyword">if</span> [[ <span class="hljs-attr">-r</span> <span class="hljs-variable">$d</span>/type &amp;&amp; $(&lt;<span class="hljs-string">&quot;<span class="hljs-variable">$d</span>/type&quot;</span>) == cpu-thermal ]]; <span class="hljs-keyword">then</span> zone=<span class="hljs-variable">$d</span>; <span class="hljs-built_in">break</span>; <span class="hljs-keyword">fi</span>
+    <span class="hljs-keyword">done</span>
+    [[ <span class="hljs-attr">-n</span> <span class="hljs-variable">$zone</span> &amp;&amp; $(&lt;<span class="hljs-string">&quot;<span class="hljs-variable">$zone</span>/mode&quot;</span>) == enabled ]] || fail <span class="hljs-string">&#x27;Không tìm thấy vùng nhiệt CPU đang hoạt động.&#x27;</span>
+    <span class="hljs-keyword">for</span> <span class="hljs-built_in">link</span> <span class="hljs-keyword">in</span> <span class="hljs-string">&quot;<span class="hljs-variable">$zone</span>&quot;</span>/cdev[0-9]*; <span class="hljs-keyword">do</span>
+        [[ <span class="hljs-attr">-L</span> <span class="hljs-variable">$link</span> &amp;&amp; $(&lt;<span class="hljs-string">&quot;<span class="hljs-variable">$link</span>/type&quot;</span>) == pwm-fan ]] || <span class="hljs-built_in">continue</span>
+        <span class="hljs-built_in">id</span>=$(&lt;<span class="hljs-string">&quot;<span class="hljs-variable">${link}</span>_trip_point&quot;</span>)
+        [[ $(&lt;<span class="hljs-string">&quot;<span class="hljs-variable">$zone</span>/trip_point_<span class="hljs-variable">${id}</span>_type&quot;</span>) == active ]] || <span class="hljs-built_in">continue</span>
+        fan=<span class="hljs-variable">$link</span>
+        trips+=(<span class="hljs-string">&quot;<span class="hljs-variable">$zone</span>/trip_point_<span class="hljs-variable">${id}</span>_temp&quot;</span>)
+    <span class="hljs-keyword">done</span>
+    [[ <span class="hljs-variable">${#trips[@]}</span> == 4 &amp;&amp; $(&lt;<span class="hljs-string">&quot;<span class="hljs-variable">$fan</span>/max_state&quot;</span>) == 4 ]] || fail <span class="hljs-string">&#x27;Cần quạt PWM với 4 ngưỡng active của Pi 5.&#x27;</span>
+    <span class="hljs-keyword">for</span> d <span class="hljs-keyword">in</span> /sys/class/hwmon/hwmon*; <span class="hljs-keyword">do</span>
+        <span class="hljs-keyword">if</span> [[ <span class="hljs-attr">-r</span> <span class="hljs-variable">$d</span>/name &amp;&amp; $(&lt;<span class="hljs-string">&quot;<span class="hljs-variable">$d</span>/name&quot;</span>) == pwmfan ]]; <span class="hljs-keyword">then</span> hw=<span class="hljs-variable">$d</span>; <span class="hljs-built_in">break</span>; <span class="hljs-keyword">fi</span>
+    <span class="hljs-keyword">done</span>
+}
+
+<span class="hljs-function"><span class="hljs-title">boot_level</span></span>() {
+    <span class="hljs-built_in">local</span> level
+    [[ <span class="hljs-attr">-f</span> <span class="hljs-variable">$config</span> ]] || fail <span class="hljs-string">&#x27;Chưa cấu hình khởi động.&#x27;</span>
+    level=$(&lt;<span class="hljs-string">&quot;<span class="hljs-variable">$config</span>&quot;</span>)
+    validate <span class="hljs-string">&quot;<span class="hljs-variable">$level</span>&quot;</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-variable">$level</span>&quot;</span>
+}
+
+<span class="hljs-function"><span class="hljs-title">status</span></span>() {
+    find_fan
+    <span class="hljs-built_in">local</span> temp rpm=<span class="hljs-string">&#x27;N/A&#x27;</span> level=0 i
+    temp=$(&lt;<span class="hljs-string">&quot;<span class="hljs-variable">$zone</span>/temp&quot;</span>)
+    <span class="hljs-keyword">if</span> [[ <span class="hljs-attr">-r</span> <span class="hljs-variable">$hw</span>/fan1_input ]]; <span class="hljs-keyword">then</span> rpm=$(&lt;<span class="hljs-string">&quot;<span class="hljs-variable">$hw</span>/fan1_input&quot;</span>); <span class="hljs-keyword">fi</span>
+    <span class="hljs-keyword">if</span> [[ <span class="hljs-attr">-f</span> <span class="hljs-variable">$snapshot</span> ]]; <span class="hljs-keyword">then</span>
+        <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> 0 1 2 3; <span class="hljs-keyword">do</span>
+            <span class="hljs-keyword">if</span> [[ $(&lt;<span class="hljs-string">&quot;<span class="hljs-variable">${trips[i]}</span>&quot;</span>) == $((<span class="hljs-number">1000</span>*(i+<span class="hljs-number">1</span>))) ]]; <span class="hljs-keyword">then</span> level=$((i+<span class="hljs-number">1</span>)); <span class="hljs-keyword">fi</span>
+        <span class="hljs-keyword">done</span>
+    <span class="hljs-keyword">fi</span>
+    <span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;CPU: %d.%d°C | Quạt: %s/4 | %s RPM\n&#x27;</span> <span class="hljs-string">&quot;<span class="hljs-subst">$((temp/1000)</span>)&quot;</span> <span class="hljs-string">&quot;<span class="hljs-subst">$((temp/100%10)</span>)&quot;</span> <span class="hljs-string">&quot;<span class="hljs-subst">$(&lt;<span class="hljs-string">&quot;<span class="hljs-variable">$fan</span>/cur_state&quot;</span>)</span>&quot;</span> <span class="hljs-string">&quot;<span class="hljs-variable">$rpm</span>&quot;</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;Mức tối thiểu hiện tại: <span class="hljs-variable">$level</span> (0 = tự động)&quot;</span>
+    <span class="hljs-keyword">if</span> [[ <span class="hljs-attr">-L</span> <span class="hljs-variable">$enabled</span> ]]; <span class="hljs-keyword">then</span>
+        level=$(boot_level)
+        <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;Mức sau khi khởi động: <span class="hljs-variable">$level</span> (OpenRC)&quot;</span>
+    <span class="hljs-keyword">else</span>
+        <span class="hljs-built_in">echo</span> <span class="hljs-string">&#x27;Sau khi khởi động: tự động (chưa setup)&#x27;</span>
+    <span class="hljs-keyword">fi</span>
+}
+
+<span class="hljs-function"><span class="hljs-title">apply_level</span></span>() {
+    <span class="hljs-built_in">local</span> level=<span class="hljs-variable">$1</span> i target
+    <span class="hljs-built_in">local</span> <span class="hljs-attr">-a</span> base
+    validate <span class="hljs-string">&quot;<span class="hljs-variable">$level</span>&quot;</span>
+    <span class="hljs-built_in">exec</span> 9&gt;/run/rpi5-fan.lock
+    flock 9
+    <span class="hljs-keyword">if</span> [[ <span class="hljs-variable">$level</span> == 0 &amp;&amp; ! <span class="hljs-attr">-f</span> <span class="hljs-variable">$snapshot</span> ]]; <span class="hljs-keyword">then</span> <span class="hljs-built_in">return</span> 0; <span class="hljs-keyword">fi</span>
+    find_fan
+    <span class="hljs-comment"># /run is reset at boot. Never overwrite the original thresholds on a level change.</span>
+    <span class="hljs-keyword">if</span> [[ ! <span class="hljs-attr">-f</span> <span class="hljs-variable">$snapshot</span> ]]; <span class="hljs-keyword">then</span>
+        <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> 0 1 2 3; <span class="hljs-keyword">do</span> base[i]=$(&lt;<span class="hljs-string">&quot;<span class="hljs-variable">${trips[i]}</span>&quot;</span>); <span class="hljs-keyword">done</span>
+        <span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;%s\n&#x27;</span> <span class="hljs-string">&quot;<span class="hljs-variable">${base[@]}</span>&quot;</span> &gt; <span class="hljs-string">&quot;<span class="hljs-variable">$snapshot</span>.new&quot;</span>
+        <span class="hljs-built_in">mv</span> <span class="hljs-string">&quot;<span class="hljs-variable">$snapshot</span>.new&quot;</span> <span class="hljs-string">&quot;<span class="hljs-variable">$snapshot</span>&quot;</span>
+    <span class="hljs-keyword">else</span>
+        <span class="hljs-built_in">mapfile</span> <span class="hljs-attr">-t</span> base &lt; <span class="hljs-string">&quot;<span class="hljs-variable">$snapshot</span>&quot;</span>
+    <span class="hljs-keyword">fi</span>
+    <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> 0 1 2 3; <span class="hljs-keyword">do</span>
+        [[ <span class="hljs-variable">${base[i]}</span> =~ ^[0-9]+$ ]] &amp;&amp; ((base[i] &gt; <span class="hljs-number">4000</span>)) || fail <span class="hljs-string">&#x27;Ngưỡng nhiệt gốc không hợp lệ.&#x27;</span>
+    <span class="hljs-keyword">done</span>
+    <span class="hljs-comment"># Lower only active trips. The kernel still raises the fan at hotter trips;</span>
+    <span class="hljs-comment"># never disable the thermal zone or touch the critical trip.</span>
+    <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> 3 2 1 0; <span class="hljs-keyword">do</span>
+        <span class="hljs-keyword">if</span> ((i &gt;= level)) &amp;&amp; [[ $(&lt;<span class="hljs-string">&quot;<span class="hljs-variable">${trips[i]}</span>&quot;</span>) != <span class="hljs-string">&quot;<span class="hljs-variable">${base[i]}</span>&quot;</span> ]]; <span class="hljs-keyword">then</span>
+            <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-variable">${base[i]}</span>&quot;</span> &gt; <span class="hljs-string">&quot;<span class="hljs-variable">${trips[i]}</span>&quot;</span>
+        <span class="hljs-keyword">fi</span>
+    <span class="hljs-keyword">done</span>
+    <span class="hljs-keyword">for</span> ((i=<span class="hljs-number">0</span>; i&lt;level; i++)); <span class="hljs-keyword">do</span>
+        target=$((<span class="hljs-number">1000</span>*(i+<span class="hljs-number">1</span>)))
+        <span class="hljs-keyword">if</span> [[ $(&lt;<span class="hljs-string">&quot;<span class="hljs-variable">${trips[i]}</span>&quot;</span>) != <span class="hljs-string">&quot;<span class="hljs-variable">$target</span>&quot;</span> ]]; <span class="hljs-keyword">then</span> <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-variable">$target</span>&quot;</span> &gt; <span class="hljs-string">&quot;<span class="hljs-variable">${trips[i]}</span>&quot;</span>; <span class="hljs-keyword">fi</span>
+    <span class="hljs-keyword">done</span>
+    <span class="hljs-keyword">if</span> ((level == <span class="hljs-number">0</span>)); <span class="hljs-keyword">then</span> <span class="hljs-built_in">rm</span> <span class="hljs-attr">-f</span> <span class="hljs-string">&quot;<span class="hljs-variable">$snapshot</span>&quot;</span>; <span class="hljs-keyword">fi</span>
+}
+
+<span class="hljs-function"><span class="hljs-title">choose_level</span></span>() {
+    level=<span class="hljs-variable">${1:-}</span>
+    <span class="hljs-keyword">if</span> [[ <span class="hljs-attr">-z</span> <span class="hljs-variable">$level</span> ]]; <span class="hljs-keyword">then</span>
+        <span class="hljs-built_in">echo</span> <span class="hljs-string">&#x27;0 = tự động | 1 = thấp | 2 = vừa | 3 = cao | 4 = tối đa&#x27;</span>
+        <span class="hljs-built_in">echo</span> <span class="hljs-string">&#x27;Khi CPU nóng, hệ thống vẫn có thể tăng tốc cao hơn mức đã chọn.&#x27;</span>
+        <span class="hljs-built_in">read</span> <span class="hljs-attr">-rp</span> <span class="hljs-string">&#x27;Chọn mức (Enter để hủy): &#x27;</span> level || <span class="hljs-built_in">exit</span> 0
+        [[ <span class="hljs-attr">-n</span> <span class="hljs-variable">$level</span> ]] || <span class="hljs-built_in">exit</span> 0
+    <span class="hljs-keyword">fi</span>
+    validate <span class="hljs-string">&quot;<span class="hljs-variable">$level</span>&quot;</span>
+}
+
+<span class="hljs-function"><span class="hljs-title">setup</span></span>() {
+    find_fan
+    <span class="hljs-built_in">command</span> <span class="hljs-attr">-v</span> rc-update &gt;/dev/null &amp;&amp; <span class="hljs-built_in">command</span> <span class="hljs-attr">-v</span> rc-service &gt;/dev/null || fail <span class="hljs-string">&#x27;Cần OpenRC.&#x27;</span>
+    <span class="hljs-keyword">if</span> [[ ! <span class="hljs-variable">$0</span> <span class="hljs-attr">-ef</span> <span class="hljs-variable">$program</span> ]]; <span class="hljs-keyword">then</span>
+        <span class="hljs-built_in">mkdir</span> <span class="hljs-attr">-p</span> /usr/local/bin
+        install <span class="hljs-attr">-m</span> 755 <span class="hljs-string">&quot;<span class="hljs-variable">$0</span>&quot;</span> <span class="hljs-string">&quot;<span class="hljs-variable">$program</span>&quot;</span>
+    <span class="hljs-keyword">fi</span>
+    <span class="hljs-built_in">cat</span> &gt; <span class="hljs-string">&quot;<span class="hljs-variable">$init</span>&quot;</span> &lt;&lt;<span class="hljs-string">&#x27;OPENRC&#x27;</span>
+<span class="hljs-comment">#!/sbin/openrc-run</span>
+description=<span class="hljs-string">&quot;Raspberry Pi 5 CPU fan minimum level&quot;</span>
+<span class="hljs-function"><span class="hljs-title">depend</span></span>() { after hwdrivers modules; }
+<span class="hljs-function"><span class="hljs-title">start</span></span>() { /usr/local/bin/rpi5-fan boot; }
+<span class="hljs-function"><span class="hljs-title">stop</span></span>() { /usr/local/bin/rpi5-fan <span class="hljs-built_in">set</span> 0; }
+OPENRC
+    <span class="hljs-built_in">chmod</span> 755 <span class="hljs-string">&quot;<span class="hljs-variable">$init</span>&quot;</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;<span class="hljs-variable">$level</span>&quot;</span> &gt; <span class="hljs-string">&quot;<span class="hljs-variable">$config</span>.new&quot;</span>
+    <span class="hljs-built_in">mv</span> <span class="hljs-string">&quot;<span class="hljs-variable">$config</span>.new&quot;</span> <span class="hljs-string">&quot;<span class="hljs-variable">$config</span>&quot;</span>
+    <span class="hljs-keyword">if</span> [[ ! <span class="hljs-attr">-L</span> <span class="hljs-variable">$enabled</span> ]]; <span class="hljs-keyword">then</span> rc-update add <span class="hljs-string">&quot;<span class="hljs-variable">$service</span>&quot;</span> default; <span class="hljs-keyword">fi</span>
+    rc-service <span class="hljs-string">&quot;<span class="hljs-variable">$service</span>&quot;</span> restart
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;Đã áp dụng và lưu mức <span class="hljs-variable">$level</span> cho các lần khởi động sau.&quot;</span>
+}
+
+<span class="hljs-function"><span class="hljs-title">remove_setup</span></span>() {
+    <span class="hljs-keyword">if</span> [[ <span class="hljs-attr">-x</span> <span class="hljs-variable">$init</span> ]] &amp;&amp; rc-service <span class="hljs-string">&quot;<span class="hljs-variable">$service</span>&quot;</span> status &gt;/dev/null 2&gt;&amp;1; <span class="hljs-keyword">then</span>
+        rc-service <span class="hljs-string">&quot;<span class="hljs-variable">$service</span>&quot;</span> stop
+    <span class="hljs-keyword">fi</span>
+    apply_level 0
+    <span class="hljs-keyword">if</span> [[ <span class="hljs-attr">-L</span> <span class="hljs-variable">$enabled</span> ]]; <span class="hljs-keyword">then</span> rc-update del <span class="hljs-string">&quot;<span class="hljs-variable">$service</span>&quot;</span> default; <span class="hljs-keyword">fi</span>
+    <span class="hljs-built_in">rm</span> <span class="hljs-attr">-f</span> <span class="hljs-string">&quot;<span class="hljs-variable">$init</span>&quot;</span> <span class="hljs-string">&quot;<span class="hljs-variable">$config</span>&quot;</span> <span class="hljs-string">&quot;<span class="hljs-variable">$program</span>&quot;</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">&#x27;Đã xóa cấu hình khởi động và trả quạt về tự động.&#x27;</span>
+}
+
+(( EUID == <span class="hljs-number">0</span> )) || fail <span class="hljs-string">&#x27;Hãy chạy bằng root trên Raspberry Pi 5.&#x27;</span>
+[[ <span class="hljs-attr">-r</span> /proc/device-tree/model &amp;&amp; $(<span class="hljs-built_in">tr</span> <span class="hljs-attr">-d</span> <span class="hljs-string">&#x27;\000&#x27;</span> &lt; /proc/device-tree/model) == <span class="hljs-string">&#x27;Raspberry Pi 5 &#x27;</span>* ]] || fail <span class="hljs-string">&#x27;Script dành cho Raspberry Pi 5.&#x27;</span>
+action=<span class="hljs-variable">${1:-}</span>
+<span class="hljs-keyword">if</span> [[ <span class="hljs-attr">-z</span> <span class="hljs-variable">$action</span> ]]; <span class="hljs-keyword">then</span>
+    status
+    <span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;\n%s\n&#x27;</span> <span class="hljs-string">&#x27;1) Đặt mức tạm thời (đến lần reboot tiếp theo)&#x27;</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">&#x27;2) Setup / đổi mức mặc định mỗi lần khởi động&#x27;</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">&#x27;3) Xóa cấu hình và trả về tự động&#x27;</span>
+    <span class="hljs-built_in">echo</span> <span class="hljs-string">&#x27;0) Thoát&#x27;</span>
+    <span class="hljs-built_in">read</span> <span class="hljs-attr">-rp</span> <span class="hljs-string">&#x27;Chọn chức năng: &#x27;</span> choice || <span class="hljs-built_in">exit</span> 0
+    <span class="hljs-keyword">case</span> <span class="hljs-variable">$choice</span> <span class="hljs-keyword">in</span>
+        1) action=<span class="hljs-built_in">set</span> ;;
+        2) action=setup ;;
+        3) <span class="hljs-built_in">read</span> <span class="hljs-attr">-rp</span> <span class="hljs-string">&#x27;Xóa cấu hình quạt đã cài [y/N]? &#x27;</span> confirm || <span class="hljs-built_in">exit</span> 0
+           [[ <span class="hljs-variable">$confirm</span> == [yY] ]] || <span class="hljs-built_in">exit</span> 0
+           action=remove ;;
+        0|<span class="hljs-string">&#x27;&#x27;</span>) <span class="hljs-built_in">exit</span> 0 ;;
+        *) fail <span class="hljs-string">&#x27;Lựa chọn không hợp lệ.&#x27;</span> ;;
+    <span class="hljs-keyword">esac</span>
+<span class="hljs-keyword">fi</span>
+<span class="hljs-keyword">case</span> <span class="hljs-variable">$action</span> <span class="hljs-keyword">in</span>
+    status) status ;;
+    <span class="hljs-built_in">set</span>) choose_level <span class="hljs-string">&quot;<span class="hljs-variable">${2:-}</span>&quot;</span>; apply_level <span class="hljs-string">&quot;<span class="hljs-variable">$level</span>&quot;</span>; <span class="hljs-built_in">echo</span> <span class="hljs-string">&quot;Đã áp dụng mức <span class="hljs-variable">$level</span>, không thay đổi cấu hình khởi động.&quot;</span> ;;
+    setup) choose_level <span class="hljs-string">&quot;<span class="hljs-variable">${2:-}</span>&quot;</span>; setup ;;
+    remove) remove_setup ;;
+    boot) level=$(boot_level); apply_level <span class="hljs-string">&quot;<span class="hljs-variable">$level</span>&quot;</span> ;;
+    *) usage; <span class="hljs-built_in">exit</span> 1 ;;
+<span class="hljs-keyword">esac</span>
+FAN_PROGRAM
+    bash <span class="hljs-string">&quot;<span class="hljs-variable">$tmp</span>&quot;</span> <span class="hljs-string">&quot;<span class="hljs-variable">$@</span>&quot;</span>
+)
+fan status
+</code></pre></div><p>Đọc <code>Quạt: …/4</code> để biết mức thực tế. <code>N/A</code> nghĩa là không đọc được cảm biến RPM, không nhất thiết quạt đã dừng. Nếu thiếu vùng nhiệt <code>cpu-thermal</code> đang bật hoặc bốn ngưỡng <code>active</code> của <code>pwm-fan</code>, kiểm tra lại kết nối và trình điều khiển trước khi tiếp tục.</p>
+<p>Trong <strong>cùng phiên Bash</strong>, chạy <code>fan</code> để mở menu. Chọn <strong>1</strong> để thử, <strong>2</strong> để lưu, <strong>3</strong> để gỡ (xác nhận bằng <code>y</code>) hoặc <strong>0</strong> để thoát. Khi được hỏi mức, nhấn Enter để hủy. Ví dụ thử mức vừa mà không lưu:</p>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code>fan <span class="hljs-built_in">set</span> 2
+fan status
+</code></pre></div><p>Mức <strong>0</strong> trả quyền điều khiển cho kernel, không ép quạt dừng. Các mức <strong>1–4</strong> lần lượt là thấp, vừa, cao và tối đa. Đây là mức tối thiểu: CPU nóng lên thì quạt vẫn có thể quay nhanh hơn. Chương trình hạ các ngưỡng làm mát tương ứng xuống 1–4 °C, không đổi ngưỡng nhiệt nguy cấp.</p>
+<blockquote>
+<p>Không xóa <code>/run/rpi5-fan.trips</code> hoặc dùng công cụ khác sửa ngưỡng nhiệt trong lúc thử. Tệp này giữ ngưỡng gốc để <code>fan set 0</code> khôi phục trong phiên khởi động hiện tại. Lệnh <code>set</code> không đổi mức đã lưu cho lần khởi động sau.</p>
+</blockquote>
+<h3 id="section-15">Lưu mức quạt với OpenRC</h3>
+<p>Sau khi thử, trong <strong>cùng phiên Bash</strong>, thay <code>2</code> bằng mức muốn lưu. <code>setup</code> ghi đè chương trình <code>/usr/local/bin/rpi5-fan</code>, dịch vụ <code>/etc/init.d/rpi5-fan</code> và cấu hình <code>/etc/rpi5-fan.level</code>, thêm dịch vụ vào runlevel <code>default</code> rồi khởi động lại dịch vụ ngay.</p>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code>fan setup 2
+fan status
+</code></pre></div><p>Kiểm tra dòng <code>Mức sau khi khởi động: 2 (OpenRC)</code>. Sau lần khởi động tiếp theo, dùng <strong>sh hoặc Bash</strong> với quyền <code>root</code>, không cần dán lại hàm:</p>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code>rc-service rpi5-fan status
+/usr/local/bin/rpi5-fan status
+</code></pre></div><p>Dịch vụ phải báo <code>started</code>. Đối chiếu mức tối thiểu hiện tại với mức đã lưu, không dùng số RPM để suy ra mức cấu hình.</p>
+<h3 id="section-16">Gỡ dịch vụ và trả về tự động</h3>
+<p>Nếu chỉ thử tạm thời, chạy <code>fan set 0</code> trong phiên Bash ban đầu. Nếu đã cài dịch vụ, lệnh <code>remove</code> dưới đây <strong>xóa ngay cả chương trình, dịch vụ và cấu hình mà không hỏi lại</strong>. Chạy bằng <strong>sh hoặc Bash</strong> với quyền <code>root</code> trên Pi:</p>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code>/usr/local/bin/rpi5-fan remove
+</code></pre></div><p>Dán lại khối định nghĩa <code>fan</code> trong Bash nếu đã đổi phiên. <code>fan status</code> phải báo mức tối thiểu <code>0</code> và <code>tự động (chưa setup)</code>.</p>
 </article>
       </div>
       <footer><a href="/#projects">← Back to projects</a><a href="#top">Back to top ↑</a></footer>
