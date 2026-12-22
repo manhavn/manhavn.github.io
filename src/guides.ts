@@ -1,4 +1,5 @@
 export const guides = [
+  ['alpine-linux', 'Alpine Linux · Raspberry Pi và QEMU'],
   ['vite-vue-embed', 'Embedding Vue with Vite'],
   ['dashboard-react-app', 'Shopify dashboard with React'],
   ['dashboard-vue-app', 'Vue dashboard with TypeScript'],
