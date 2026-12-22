@@ -552,9 +552,9 @@ grep '^'"$(id -un)"':' /etc/passwd
 
 ## Quản lý Wi-Fi trên Pi
 
-Dùng phần này để xem, thêm hoặc xóa mạng trên **Pi đang chạy Alpine**. Đăng nhập bằng `root` trên Pi, không chạy trên Ubuntu. Máy ảo ở cách B chỉ có card mạng USB ảo, không có `wlan0` để quét Wi-Fi.
+Dùng phần này để xem, thêm, xóa hoặc chuyển mạng trên **Pi đang chạy Alpine**. Đăng nhập bằng `root` trên Pi, không chạy trên Ubuntu. Máy ảo ở cách B chỉ có card mạng USB ảo, không có `wlan0` để quét Wi-Fi.
 
-Nếu đã nhập tên Wi-Fi ở cách A, Pi đã có cấu hình cho `wlan0`. Nếu lúc cài chỉ chọn Ethernet, bạn cần thiết lập `wlan0` và dịch vụ `wpa_supplicant` trước. Menu chỉ sửa danh sách mạng trong `/etc/wpa_supplicant/wpa_supplicant.conf`, không tạo tệp này hay đổi cấu hình IP.
+Nếu đã nhập tên Wi-Fi ở cách A, Pi đã có cấu hình cho `wlan0`. Nếu lúc cài chỉ chọn Ethernet, bạn cần thiết lập `wlan0` và dịch vụ `wpa_supplicant` trước. Menu cần tệp `/etc/wpa_supplicant/wpa_supplicant.conf` có sẵn. **Chức năng chuyển mạng chỉ dùng với DHCP qua `udhcpc`**, không dùng với IP tĩnh.
 
 ### Kiểm tra trước khi quét
 
@@ -574,15 +574,16 @@ Chạy bằng **sh hoặc Bash**. Nếu thiếu công cụ, dùng `apk add --no-
 
 Kiểm tra xem dịch vụ đã chạy và dòng cuối có phải `PONG` không. Nếu không, kiểm tra tên card mạng và `ctrl_interface` trong cấu hình trước khi quét. Không đăng nội dung tệp cấu hình lên mạng vì tệp chứa khóa Wi-Fi.
 
-### Xem, thêm hoặc xóa mạng
+### Xem, thêm, xóa hoặc chuyển mạng
 
-> **Có thể mất kết nối SSH:** nếu đang dùng Wi-Fi, hãy chuẩn bị màn hình và bàn phím hoặc kết nối qua Ethernet trước khi xóa mạng hay nạp lại cấu hình. Nhấn Enter ở câu hỏi nạp lại chỉ hoãn áp dụng, **không hoàn tác** thay đổi đã ghi.
+> **Có thể mất kết nối SSH:** chuẩn bị màn hình và bàn phím hoặc kết nối qua Ethernet trước khi xóa, chuyển mạng hay nạp lại cấu hình. Nhấn Enter ở câu hỏi nạp lại chỉ hoãn áp dụng, **không hoàn tác** thay đổi đã ghi. Chọn **4** sẽ nạp cả các thay đổi đang chờ sau khi bạn xác nhận.
 
 Dán cả khối vào terminal **sh hoặc Bash**. Thay vì lưu `wifi.sh`, khối này mở một tiến trình Bash riêng để giữ các câu hỏi tương tác, tự nhả khóa khi thoát và không đổi tùy chọn của shell hiện tại. Mỗi lần chạy chỉ thực hiện một thao tác.
 
 - **2 · Xem** trước để biết các mạng đã lưu trong tệp, kể cả thay đổi chưa nạp. Đây không phải danh sách mạng đang phát sóng.
 - **1 · Thêm**: chờ khoảng 4 giây, chọn số của mạng WPA/WPA2-Personal có tên rồi nhập mật khẩu 8–63 byte. Mật khẩu không hiện khi gõ. Menu bỏ qua mạng ẩn, không thêm trùng tên và chưa kiểm tra được mật khẩu tại bước lưu.
 - **3 · Xóa**: chọn số trong danh sách đã lưu, kiểm tra lại tên rồi nhập `y` để xác nhận. Muốn đổi mật khẩu, xóa mục cũ, **chưa nạp lại**, sau đó chạy lại menu để thêm mạng với mật khẩu mới.
+- **4 · Chuyển mạng**: xem tên mạng hiện tại, chọn số của mạng đã lưu rồi nhập `y`. Nếu mạng chưa có trong danh sách, dùng **1** trước rồi mở lại menu. Pi cần tiến trình `udhcpc` đang chạy với tệp PID `/var/run/udhcpc.wlan0.pid`.
 - **0** hoặc **Enter** ở menu để thoát. Khi đang chọn số mạng, nhấn **Enter** để hủy.
 
 ```shell
@@ -695,12 +696,85 @@ delete_wifi() {
     message='Đã xóa WiFi khỏi cấu hình.'
 }
 
-printf '%s\n' '1) Quét và thêm WiFi' '2) Xem WiFi đã lưu' '3) Xóa WiFi đã lưu' '0) Thoát'
+try_wifi() {
+    local n=$1 id=${ids[$1]} status ip tick
+    echo "Đang thử WiFi số $((n+1))…"
+    [[ $(wifi select_network "$id") == OK ]] || return 1
+    for ((tick=0; tick<20; tick++)); do
+        sleep 1
+        status=$(wifi status) || continue
+        grep -qx "id=$id" <<< "$status" && grep -qx 'wpa_state=COMPLETED' <<< "$status" && break
+    done
+    ((tick < 20)) || return 1
+    # Trả địa chỉ cũ trước khi xin IP trên mạng mới.
+    kill -USR2 "$dhcp" || return 1
+    sleep 1
+    kill -USR1 "$dhcp" || return 1
+    for ((tick=0; tick<20; tick++)); do
+        sleep 1
+        status=$(wifi status) || continue
+        grep -qx "id=$id" <<< "$status" && grep -qx 'wpa_state=COMPLETED' <<< "$status" || continue
+        ip=$(sed -n 's/^ip_address=//p' <<< "$status")
+        if [[ $ip == *.* && $ip != 169.254.* && $ip != 0.0.0.0 ]]; then
+            echo "Đã kết nối WiFi số $((n+1)), IP: $ip"
+            return 0
+        fi
+    done
+    return 1
+}
+
+switch_worker() {
+    local list id encoded rest decoded n previous=-1
+    local -a ids=()
+    [[ $(wifi reconfigure) == OK ]] || fail 'Không thể nạp cấu hình.'
+    list=$(wifi list_networks)
+    while IFS=$'\t' read -r id encoded rest; do
+        [[ $id =~ ^[0-9]+$ ]] || continue
+        n=${#ids[@]}
+        printf -v decoded '%b' "${encoded//\\\"/\"}"
+        [[ $decoded == "${names[n]-}" && -n $decoded ]] || fail 'Danh sách mạng không khớp cấu hình.'
+        ids+=("$id")
+        [[ $encoded != "$current" ]] || previous=$n
+    done <<< "$list"
+    ((${#ids[@]} == ${#names[@]})) || fail 'Không nạp được đủ mạng.'
+    local -a order=("$index")
+    if ((previous >= 0 && previous != index)); then order+=("$previous"); fi
+    for n in "${!ids[@]}"; do
+        ((n == index || n == previous)) || order+=("$n")
+    done
+    local connected=0
+    for n in "${order[@]}"; do
+        if try_wifi "$n"; then connected=1; break; fi
+    done
+    [[ $(wifi enable_network all) == OK ]] || fail 'Không bật lại được chế độ tự động.'
+    ((connected)) || fail 'Chưa kết nối được. Đã trả về chế độ tự động.'
+}
+
+switch_wifi() {
+    show_saved
+    current=$(wifi status | sed -n 's/^ssid=//p')
+    printf 'Đang kết nối: %s\n' "${current:-Không có}"
+    choose "${#names[@]}"
+    local dhcp log=/var/log/wifi-switch.log
+    dhcp=$(cat "/var/run/udhcpc.$iface.pid") || fail 'Cần udhcpc trên wlan0.'
+    [[ $dhcp =~ ^[1-9][0-9]*$ && $(cat "/proc/$dhcp/comm") == udhcpc ]] || fail 'Không tìm thấy udhcpc.'
+    read -rp 'Đổi mạng có thể ngắt SSH. Tiếp tục [y/N]? ' confirm || exit 0
+    [[ $confirm == [yY] ]] || exit 0
+    echo "Đang đổi mạng. Xem kết quả tại $log"
+    # Giữ khóa và tiếp tục thử mạng nếu phiên SSH bị ngắt.
+    trap '' HUP
+    switch_worker </dev/null >"$log" 2>&1 &
+    wait "$!" || { cat "$log"; exit 1; }
+    cat "$log"
+}
+
+printf '%s\n' '1) Quét và thêm WiFi' '2) Xem WiFi đã lưu' '3) Xóa WiFi đã lưu' '4) Chuyển WiFi đã lưu' '0) Thoát'
 read -rp 'Chọn chức năng: ' action || exit 0
 case $action in
     1) add_wifi ;;
     2) show_saved; exit 0 ;;
     3) delete_wifi ;;
+    4) switch_wifi; exit 0 ;;
     0|'') exit 0 ;;
     *) fail 'Lựa chọn không hợp lệ.' ;;
 esac
@@ -717,6 +791,18 @@ fi
 WIFI_MENU
 )" wifi
 ```
+
+### Theo dõi chuyển mạng và tìm lại Pi
+
+Sau khi bạn xác nhận **4**, Bash nạp lại cấu hình và đối chiếu tên, thứ tự và số mạng với danh sách đã lưu. Nếu khớp, Pi thử **mạng đã chọn → mạng vừa dùng** (nếu còn lưu và khác mạng đã chọn) **→ các mạng còn lại**. Mỗi mạng có khoảng 20 giây để kết nối và thêm khoảng 20 giây để nhận IPv4 sau khi trả địa chỉ cũ. Khi kết nối được hoặc đã thử hết, Pi bật lại chế độ tự động cho tất cả mạng. Lựa chọn này không đặt ưu tiên cố định.
+
+Tiến trình nền bỏ qua tín hiệu ngắt phiên SSH để tiếp tục thử mạng. Nếu mất SSH, tìm IP theo hostname trong danh sách DHCP của router rồi kết nối lại bằng lệnh ở cách A với IP mới. Từ màn hình Pi hoặc phiên SSH mới, chạy bằng **sh hoặc Bash** để xem lần chuyển gần nhất:
+
+```shell
+cat /var/log/wifi-switch.log
+```
+
+Đối chiếu số mạng trong dòng `Đã kết nối WiFi` với danh sách ở mục **2**. Pi có thể đã kết nối lại mạng cũ thay vì mạng bạn chọn. Mỗi lần xác nhận chuyển mạng sẽ ghi đè nhật ký này.
 
 ### Kiểm tra kết nối sau khi lưu
 

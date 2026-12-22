@@ -19,7 +19,7 @@
     <main class="shell">
       <div class="cover"><span>manhavn / Guides</span><h1>Alpine Linux · Raspberry Pi và QEMU</h1><a href="https://github.com/manhavn/manhavn.github.io/tree/main/alpine-linux">View on GitHub ↗</a></div>
       <div class="layout">
-        <aside><nav><strong>On this page</strong><a href="#section-1">Chuẩn bị trên Ubuntu</a><a href="#section-2">Cách A · Cài Alpine lên Raspberry Pi 5</a><a href="#section-3">Khởi động và kết nối SSH</a><a href="#section-4">Cách B · Chuẩn bị QEMU cho Pi 4</a><a href="#section-5">Mở trình cài bằng QEMU</a><a href="#section-6">Khởi động USB đã cài</a><a href="#section-7">Thiết lập Bash trong Alpine</a><a href="#section-8">Quản lý Wi-Fi trên Pi</a><a href="#section-9">Kiểm tra trước khi quét</a><a href="#section-10">Xem, thêm hoặc xóa mạng</a><a href="#section-11">Kiểm tra kết nối sau khi lưu</a></nav><details><summary>All guides</summary><a href="/alpine-linux/" aria-current="page">Alpine Linux · Raspberry Pi và QEMU</a><a href="/vite-vue-embed/">Embedding Vue with Vite</a><a href="/dashboard-react-app/">Shopify dashboard with React</a><a href="/dashboard-vue-app/">Vue dashboard with TypeScript</a><a href="/get-shopify-shop-app-access-token/">Shopify app access tokens</a><a href="/MACOS-CONFIG-SHELL/">macOS shell configuration</a><a href="/SHELL-SCRIPTS/">Shell scripts</a><a href="/linux-fstab-feature/">Linux mounts and setup</a><a href="/ASUS-B560-PRIME-PLUS-HACKINTOSH-SEQUOIA/">ASUS B560 · macOS Sequoia</a><a href="/DELL-Precision-5540-TAHOE-OC-1.0.6/">Dell Precision 5540 · macOS Tahoe</a><a href="/guides/tcptotcpgo/">tcptotcpgo</a><a href="/guides/blockbucket/">blockbucket</a><a href="/guides/quick-deploy/">quick-deploy</a><a href="/guides/tcptotcp/">tcptotcp</a><a href="/guides/blockbucketgo/">blockbucketgo</a><a href="/guides/otp2fa/">otp2fa</a></details></aside>
+        <aside><nav><strong>On this page</strong><a href="#section-1">Chuẩn bị trên Ubuntu</a><a href="#section-2">Cách A · Cài Alpine lên Raspberry Pi 5</a><a href="#section-3">Khởi động và kết nối SSH</a><a href="#section-4">Cách B · Chuẩn bị QEMU cho Pi 4</a><a href="#section-5">Mở trình cài bằng QEMU</a><a href="#section-6">Khởi động USB đã cài</a><a href="#section-7">Thiết lập Bash trong Alpine</a><a href="#section-8">Quản lý Wi-Fi trên Pi</a><a href="#section-9">Kiểm tra trước khi quét</a><a href="#section-10">Xem, thêm, xóa hoặc chuyển mạng</a><a href="#section-11">Theo dõi chuyển mạng và tìm lại Pi</a><a href="#section-12">Kiểm tra kết nối sau khi lưu</a></nav><details><summary>All guides</summary><a href="/alpine-linux/" aria-current="page">Alpine Linux · Raspberry Pi và QEMU</a><a href="/vite-vue-embed/">Embedding Vue with Vite</a><a href="/dashboard-react-app/">Shopify dashboard with React</a><a href="/dashboard-vue-app/">Vue dashboard with TypeScript</a><a href="/get-shopify-shop-app-access-token/">Shopify app access tokens</a><a href="/MACOS-CONFIG-SHELL/">macOS shell configuration</a><a href="/SHELL-SCRIPTS/">Shell scripts</a><a href="/linux-fstab-feature/">Linux mounts and setup</a><a href="/ASUS-B560-PRIME-PLUS-HACKINTOSH-SEQUOIA/">ASUS B560 · macOS Sequoia</a><a href="/DELL-Precision-5540-TAHOE-OC-1.0.6/">Dell Precision 5540 · macOS Tahoe</a><a href="/guides/tcptotcpgo/">tcptotcpgo</a><a href="/guides/blockbucket/">blockbucket</a><a href="/guides/quick-deploy/">quick-deploy</a><a href="/guides/tcptotcp/">tcptotcp</a><a href="/guides/blockbucketgo/">blockbucketgo</a><a href="/guides/otp2fa/">otp2fa</a></details></aside>
         <article><p>Chọn <strong>một trong hai cách</strong>: tạo hệ thống cho Raspberry Pi 5 thật trên Ubuntu, hoặc dùng QEMU giả lập Pi 4 để cài và thử khởi động từ USB. Nếu Alpine đã chạy, bạn có thể đi thẳng đến phần thiết lập Bash hoặc <a href="#section-8">quản lý Wi-Fi trên Pi</a> mà không cần cài lại.</p>
 <p>Mỗi khối có thể sao chép trực tiếp vào terminal. Không cần lưu thành tệp <code>.sh</code>. Đọc toàn bộ khối trước khi chạy, nhất là các lệnh dùng <code>sudo</code>.</p>
 <blockquote>
@@ -523,8 +523,8 @@ CURRENT_USER=<span class="hljs-string">&quot;<span class="hljs-variable">${USER:
 <div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code><span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;Bash: %s\n&#x27;</span> <span class="hljs-string">&quot;<span class="hljs-variable">$BASH_VERSION</span>&quot;</span>
 grep <span class="hljs-string">&#x27;^&#x27;</span><span class="hljs-string">&quot;<span class="hljs-subst">$(id -un)</span>&quot;</span><span class="hljs-string">&#x27;:&#x27;</span> /etc/passwd
 </code></pre></div><h2 id="section-8">Quản lý Wi-Fi trên Pi</h2>
-<p>Dùng phần này để xem, thêm hoặc xóa mạng trên <strong>Pi đang chạy Alpine</strong>. Đăng nhập bằng <code>root</code> trên Pi, không chạy trên Ubuntu. Máy ảo ở cách B chỉ có card mạng USB ảo, không có <code>wlan0</code> để quét Wi-Fi.</p>
-<p>Nếu đã nhập tên Wi-Fi ở cách A, Pi đã có cấu hình cho <code>wlan0</code>. Nếu lúc cài chỉ chọn Ethernet, bạn cần thiết lập <code>wlan0</code> và dịch vụ <code>wpa_supplicant</code> trước. Menu chỉ sửa danh sách mạng trong <code>/etc/wpa_supplicant/wpa_supplicant.conf</code>, không tạo tệp này hay đổi cấu hình IP.</p>
+<p>Dùng phần này để xem, thêm, xóa hoặc chuyển mạng trên <strong>Pi đang chạy Alpine</strong>. Đăng nhập bằng <code>root</code> trên Pi, không chạy trên Ubuntu. Máy ảo ở cách B chỉ có card mạng USB ảo, không có <code>wlan0</code> để quét Wi-Fi.</p>
+<p>Nếu đã nhập tên Wi-Fi ở cách A, Pi đã có cấu hình cho <code>wlan0</code>. Nếu lúc cài chỉ chọn Ethernet, bạn cần thiết lập <code>wlan0</code> và dịch vụ <code>wpa_supplicant</code> trước. Menu cần tệp <code>/etc/wpa_supplicant/wpa_supplicant.conf</code> có sẵn. <strong>Chức năng chuyển mạng chỉ dùng với DHCP qua <code>udhcpc</code></strong>, không dùng với IP tĩnh.</p>
 <h3 id="section-9">Kiểm tra trước khi quét</h3>
 <p>Chạy bằng <strong>sh hoặc Bash</strong>. Nếu thiếu công cụ, dùng <code>apk add --no-cache bash wpa_supplicant 'cmd:flock'</code> khi Pi có Internet. Không cần cài Oh My Bash hay đổi shell đăng nhập.</p>
 <div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code>(
@@ -537,15 +537,16 @@ grep <span class="hljs-string">&#x27;^&#x27;</span><span class="hljs-string">&qu
   wpa_cli <span class="hljs-attr">-i</span> wlan0 ping
 )
 </code></pre></div><p>Kiểm tra xem dịch vụ đã chạy và dòng cuối có phải <code>PONG</code> không. Nếu không, kiểm tra tên card mạng và <code>ctrl_interface</code> trong cấu hình trước khi quét. Không đăng nội dung tệp cấu hình lên mạng vì tệp chứa khóa Wi-Fi.</p>
-<h3 id="section-10">Xem, thêm hoặc xóa mạng</h3>
+<h3 id="section-10">Xem, thêm, xóa hoặc chuyển mạng</h3>
 <blockquote>
-<p><strong>Có thể mất kết nối SSH:</strong> nếu đang dùng Wi-Fi, hãy chuẩn bị màn hình và bàn phím hoặc kết nối qua Ethernet trước khi xóa mạng hay nạp lại cấu hình. Nhấn Enter ở câu hỏi nạp lại chỉ hoãn áp dụng, <strong>không hoàn tác</strong> thay đổi đã ghi.</p>
+<p><strong>Có thể mất kết nối SSH:</strong> chuẩn bị màn hình và bàn phím hoặc kết nối qua Ethernet trước khi xóa, chuyển mạng hay nạp lại cấu hình. Nhấn Enter ở câu hỏi nạp lại chỉ hoãn áp dụng, <strong>không hoàn tác</strong> thay đổi đã ghi. Chọn <strong>4</strong> sẽ nạp cả các thay đổi đang chờ sau khi bạn xác nhận.</p>
 </blockquote>
 <p>Dán cả khối vào terminal <strong>sh hoặc Bash</strong>. Thay vì lưu <code>wifi.sh</code>, khối này mở một tiến trình Bash riêng để giữ các câu hỏi tương tác, tự nhả khóa khi thoát và không đổi tùy chọn của shell hiện tại. Mỗi lần chạy chỉ thực hiện một thao tác.</p>
 <ul>
 <li><strong>2 · Xem</strong> trước để biết các mạng đã lưu trong tệp, kể cả thay đổi chưa nạp. Đây không phải danh sách mạng đang phát sóng.</li>
 <li><strong>1 · Thêm</strong>: chờ khoảng 4 giây, chọn số của mạng WPA/WPA2-Personal có tên rồi nhập mật khẩu 8–63 byte. Mật khẩu không hiện khi gõ. Menu bỏ qua mạng ẩn, không thêm trùng tên và chưa kiểm tra được mật khẩu tại bước lưu.</li>
 <li><strong>3 · Xóa</strong>: chọn số trong danh sách đã lưu, kiểm tra lại tên rồi nhập <code>y</code> để xác nhận. Muốn đổi mật khẩu, xóa mục cũ, <strong>chưa nạp lại</strong>, sau đó chạy lại menu để thêm mạng với mật khẩu mới.</li>
+<li><strong>4 · Chuyển mạng</strong>: xem tên mạng hiện tại, chọn số của mạng đã lưu rồi nhập <code>y</code>. Nếu mạng chưa có trong danh sách, dùng <strong>1</strong> trước rồi mở lại menu. Pi cần tiến trình <code>udhcpc</code> đang chạy với tệp PID <code>/var/run/udhcpc.wlan0.pid</code>.</li>
 <li><strong>0</strong> hoặc <strong>Enter</strong> ở menu để thoát. Khi đang chọn số mạng, nhấn <strong>Enter</strong> để hủy.</li>
 </ul>
 <div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code>bash <span class="hljs-attr">-c</span> <span class="hljs-string">&quot;<span class="hljs-subst">$(cat &lt;&lt;&#x27;WIFI_MENU&#x27;
@@ -657,12 +658,85 @@ delete_wifi() {
     message=&#x27;Đã xóa WiFi khỏi cấu hình.&#x27;
 }
 
-printf &#x27;%s\n&#x27; &#x27;1) Quét và thêm WiFi&#x27; &#x27;2) Xem WiFi đã lưu&#x27; &#x27;3) Xóa WiFi đã lưu&#x27; &#x27;0) Thoát&#x27;
+try_wifi() {
+    local n=<span class="hljs-variable">$1</span> id=<span class="hljs-variable">${ids[$1]}</span> status ip tick
+    echo &quot;</span>Đang thử WiFi số $((n+<span class="hljs-number">1</span>))…<span class="hljs-string">&quot;
+    [[ <span class="hljs-subst">$(wifi select_network <span class="hljs-string">&quot;<span class="hljs-variable">$id</span>&quot;</span>)</span> == OK ]] || return 1
+    for ((tick=0; tick&lt;20; tick++)); do
+        sleep 1
+        status=<span class="hljs-subst">$(wifi status)</span> || continue
+        grep -qx &quot;</span><span class="hljs-built_in">id</span>=<span class="hljs-variable">$id</span><span class="hljs-string">&quot; &lt;&lt;&lt; &quot;</span><span class="hljs-variable">$status</span><span class="hljs-string">&quot; &amp;&amp; grep -qx &#x27;wpa_state=COMPLETED&#x27; &lt;&lt;&lt; &quot;</span><span class="hljs-variable">$status</span><span class="hljs-string">&quot; &amp;&amp; break
+    done
+    ((tick &lt; 20)) || return 1
+    # Trả địa chỉ cũ trước khi xin IP trên mạng mới.
+    kill -USR2 &quot;</span><span class="hljs-variable">$dhcp</span><span class="hljs-string">&quot; || return 1
+    sleep 1
+    kill -USR1 &quot;</span><span class="hljs-variable">$dhcp</span><span class="hljs-string">&quot; || return 1
+    for ((tick=0; tick&lt;20; tick++)); do
+        sleep 1
+        status=<span class="hljs-subst">$(wifi status)</span> || continue
+        grep -qx &quot;</span><span class="hljs-built_in">id</span>=<span class="hljs-variable">$id</span><span class="hljs-string">&quot; &lt;&lt;&lt; &quot;</span><span class="hljs-variable">$status</span><span class="hljs-string">&quot; &amp;&amp; grep -qx &#x27;wpa_state=COMPLETED&#x27; &lt;&lt;&lt; &quot;</span><span class="hljs-variable">$status</span><span class="hljs-string">&quot; || continue
+        ip=<span class="hljs-subst">$(sed -n &#x27;s/^ip_address=//p&#x27; &lt;&lt;&lt; <span class="hljs-string">&quot;<span class="hljs-variable">$status</span>&quot;</span>)</span>
+        if [[ <span class="hljs-variable">$ip</span> == *.* &amp;&amp; <span class="hljs-variable">$ip</span> != 169.254.* &amp;&amp; <span class="hljs-variable">$ip</span> != 0.0.0.0 ]]; then
+            echo &quot;</span>Đã kết nối WiFi số $((n+<span class="hljs-number">1</span>)), IP: <span class="hljs-variable">$ip</span><span class="hljs-string">&quot;
+            return 0
+        fi
+    done
+    return 1
+}
+
+switch_worker() {
+    local list id encoded rest decoded n previous=-1
+    local -a ids=()
+    [[ <span class="hljs-subst">$(wifi reconfigure)</span> == OK ]] || fail &#x27;Không thể nạp cấu hình.&#x27;
+    list=<span class="hljs-subst">$(wifi list_networks)</span>
+    while IFS=$&#x27;\t&#x27; read -r id encoded rest; do
+        [[ <span class="hljs-variable">$id</span> =~ ^[0-9]+$ ]] || continue
+        n=<span class="hljs-variable">${#ids[@]}</span>
+        printf -v decoded &#x27;%b&#x27; &quot;</span><span class="hljs-variable">${encoded//\\\&quot;/\&quot;}</span><span class="hljs-string">&quot;
+        [[ <span class="hljs-variable">$decoded</span> == &quot;</span><span class="hljs-variable">${names[n]-}</span><span class="hljs-string">&quot; &amp;&amp; -n <span class="hljs-variable">$decoded</span> ]] || fail &#x27;Danh sách mạng không khớp cấu hình.&#x27;
+        ids+=(&quot;</span><span class="hljs-variable">$id</span><span class="hljs-string">&quot;)
+        [[ <span class="hljs-variable">$encoded</span> != &quot;</span><span class="hljs-variable">$current</span><span class="hljs-string">&quot; ]] || previous=<span class="hljs-variable">$n</span>
+    done &lt;&lt;&lt; &quot;</span><span class="hljs-variable">$list</span><span class="hljs-string">&quot;
+    ((<span class="hljs-variable">${#ids[@]}</span> == <span class="hljs-variable">${#names[@]}</span>)) || fail &#x27;Không nạp được đủ mạng.&#x27;
+    local -a order=(&quot;</span><span class="hljs-variable">$index</span><span class="hljs-string">&quot;)
+    if ((previous &gt;= 0 &amp;&amp; previous != index)); then order+=(&quot;</span><span class="hljs-variable">$previous</span><span class="hljs-string">&quot;); fi
+    for n in &quot;</span><span class="hljs-variable">${!ids[@]}</span><span class="hljs-string">&quot;; do
+        ((n == index || n == previous)) || order+=(&quot;</span><span class="hljs-variable">$n</span><span class="hljs-string">&quot;)
+    done
+    local connected=0
+    for n in &quot;</span><span class="hljs-variable">${order[@]}</span><span class="hljs-string">&quot;; do
+        if try_wifi &quot;</span><span class="hljs-variable">$n</span><span class="hljs-string">&quot;; then connected=1; break; fi
+    done
+    [[ <span class="hljs-subst">$(wifi enable_network all)</span> == OK ]] || fail &#x27;Không bật lại được chế độ tự động.&#x27;
+    ((connected)) || fail &#x27;Chưa kết nối được. Đã trả về chế độ tự động.&#x27;
+}
+
+switch_wifi() {
+    show_saved
+    current=<span class="hljs-subst">$(wifi status | sed -n &#x27;s/^ssid=//p&#x27;)</span>
+    printf &#x27;Đang kết nối: %s\n&#x27; &quot;</span><span class="hljs-variable">${current:-Không có}</span><span class="hljs-string">&quot;
+    choose &quot;</span><span class="hljs-variable">${#names[@]}</span><span class="hljs-string">&quot;
+    local dhcp log=/var/log/wifi-switch.log
+    dhcp=<span class="hljs-subst">$(cat <span class="hljs-string">&quot;/var/run/udhcpc.<span class="hljs-variable">$iface</span>.pid&quot;</span>)</span> || fail &#x27;Cần udhcpc trên wlan0.&#x27;
+    [[ <span class="hljs-variable">$dhcp</span> =~ ^[1-9][0-9]*$ &amp;&amp; <span class="hljs-subst">$(cat <span class="hljs-string">&quot;/proc/<span class="hljs-variable">$dhcp</span>/comm&quot;</span>)</span> == udhcpc ]] || fail &#x27;Không tìm thấy udhcpc.&#x27;
+    read -rp &#x27;Đổi mạng có thể ngắt SSH. Tiếp tục [y/N]? &#x27; confirm || exit 0
+    [[ <span class="hljs-variable">$confirm</span> == [yY] ]] || exit 0
+    echo &quot;</span>Đang đổi mạng. Xem kết quả tại <span class="hljs-variable">$log</span><span class="hljs-string">&quot;
+    # Giữ khóa và tiếp tục thử mạng nếu phiên SSH bị ngắt.
+    trap &#x27;&#x27; HUP
+    switch_worker &lt;/dev/null &gt;&quot;</span><span class="hljs-variable">$log</span><span class="hljs-string">&quot; 2&gt;&amp;1 &amp;
+    wait &quot;</span>$!<span class="hljs-string">&quot; || { cat &quot;</span><span class="hljs-variable">$log</span><span class="hljs-string">&quot;; exit 1; }
+    cat &quot;</span><span class="hljs-variable">$log</span><span class="hljs-string">&quot;
+}
+
+printf &#x27;%s\n&#x27; &#x27;1) Quét và thêm WiFi&#x27; &#x27;2) Xem WiFi đã lưu&#x27; &#x27;3) Xóa WiFi đã lưu&#x27; &#x27;4) Chuyển WiFi đã lưu&#x27; &#x27;0) Thoát&#x27;
 read -rp &#x27;Chọn chức năng: &#x27; action || exit 0
 case <span class="hljs-variable">$action</span> in
     1) add_wifi ;;
     2) show_saved; exit 0 ;;
     3) delete_wifi ;;
+    4) switch_wifi; exit 0 ;;
     0|&#x27;&#x27;) exit 0 ;;
     *) fail &#x27;Lựa chọn không hợp lệ.&#x27; ;;
 esac
@@ -678,7 +752,12 @@ else
 fi
 WIFI_MENU
 )&quot;</span> wifi
-</code></pre></div><h3 id="section-11">Kiểm tra kết nối sau khi lưu</h3>
+</code></pre></div><h3 id="section-11">Theo dõi chuyển mạng và tìm lại Pi</h3>
+<p>Sau khi bạn xác nhận <strong>4</strong>, Bash nạp lại cấu hình và đối chiếu tên, thứ tự và số mạng với danh sách đã lưu. Nếu khớp, Pi thử <strong>mạng đã chọn → mạng vừa dùng</strong> (nếu còn lưu và khác mạng đã chọn) <strong>→ các mạng còn lại</strong>. Mỗi mạng có khoảng 20 giây để kết nối và thêm khoảng 20 giây để nhận IPv4 sau khi trả địa chỉ cũ. Khi kết nối được hoặc đã thử hết, Pi bật lại chế độ tự động cho tất cả mạng. Lựa chọn này không đặt ưu tiên cố định.</p>
+<p>Tiến trình nền bỏ qua tín hiệu ngắt phiên SSH để tiếp tục thử mạng. Nếu mất SSH, tìm IP theo hostname trong danh sách DHCP của router rồi kết nối lại bằng lệnh ở cách A với IP mới. Từ màn hình Pi hoặc phiên SSH mới, chạy bằng <strong>sh hoặc Bash</strong> để xem lần chuyển gần nhất:</p>
+<div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code><span class="hljs-built_in">cat</span> /var/log/wifi-switch.log
+</code></pre></div><p>Đối chiếu số mạng trong dòng <code>Đã kết nối WiFi</code> với danh sách ở mục <strong>2</strong>. Pi có thể đã kết nối lại mạng cũ thay vì mạng bạn chọn. Mỗi lần xác nhận chuyển mạng sẽ ghi đè nhật ký này.</p>
+<h3 id="section-12">Kiểm tra kết nối sau khi lưu</h3>
 <p>Chạy lại menu và chọn <strong>2</strong> để đối chiếu danh sách đã lưu. Nếu đã hoãn nạp hoặc menu báo không thể nạp lại, kiểm tra dịch vụ ở bước đầu. Khi đã có đường truy cập dự phòng, chạy <code>wpa_cli -i wlan0 reconfigure</code> bằng <strong>sh hoặc Bash</strong> trên Pi. Kết quả <code>OK</code> chỉ xác nhận đã nạp cấu hình, không có nghĩa là Pi đã chuyển sang mạng mới.</p>
 <p>Sau vài giây, kiểm tra bằng <strong>sh hoặc Bash</strong>:</p>
 <div class="snippet"><div class="toolbar">shell<button type="button">Copy</button></div><pre><code>wpa_cli <span class="hljs-attr">-i</span> wlan0 status | grep <span class="hljs-attr">-E</span> <span class="hljs-string">&#x27;^(ssid|wpa_state|ip_address)=&#x27;</span>
