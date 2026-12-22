@@ -1,4 +1,4 @@
-Chọn **một trong hai cách**: tạo hệ thống cho Raspberry Pi 5 thật trên Ubuntu, hoặc dùng QEMU giả lập Pi 4 để cài và thử khởi động từ USB. Phần Bash ở cuối dành cho Alpine đã chạy được.
+Chọn **một trong hai cách**: tạo hệ thống cho Raspberry Pi 5 thật trên Ubuntu, hoặc dùng QEMU giả lập Pi 4 để cài và thử khởi động từ USB. Nếu Alpine đã chạy, bạn có thể đi thẳng đến phần thiết lập Bash hoặc [quản lý Wi-Fi trên Pi](#section-8) mà không cần cài lại.
 
 Mỗi khối có thể sao chép trực tiếp vào terminal. Không cần lưu thành tệp `.sh`. Đọc toàn bộ khối trước khi chạy, nhất là các lệnh dùng `sudo`.
 
@@ -549,3 +549,185 @@ Kiểm tra phiên bản Bash và cấu hình đăng nhập:
 printf 'Bash: %s\n' "$BASH_VERSION"
 grep '^'"$(id -un)"':' /etc/passwd
 ```
+
+## Quản lý Wi-Fi trên Pi
+
+Dùng phần này để xem, thêm hoặc xóa mạng trên **Pi đang chạy Alpine**. Đăng nhập bằng `root` trên Pi, không chạy trên Ubuntu. Máy ảo ở cách B chỉ có card mạng USB ảo, không có `wlan0` để quét Wi-Fi.
+
+Nếu đã nhập tên Wi-Fi ở cách A, Pi đã có cấu hình cho `wlan0`. Nếu lúc cài chỉ chọn Ethernet, bạn cần thiết lập `wlan0` và dịch vụ `wpa_supplicant` trước. Menu chỉ sửa danh sách mạng trong `/etc/wpa_supplicant/wpa_supplicant.conf`, không tạo tệp này hay đổi cấu hình IP.
+
+### Kiểm tra trước khi quét
+
+Chạy bằng **sh hoặc Bash**. Nếu thiếu công cụ, dùng `apk add --no-cache bash wpa_supplicant 'cmd:flock'` khi Pi có Internet. Không cần cài Oh My Bash hay đổi shell đăng nhập.
+
+```shell
+(
+  set -e
+  for tool in bash wpa_cli wpa_passphrase flock; do
+    command -v "$tool" || { echo "Thiếu $tool"; exit 1; }
+  done
+  ip link show wlan0
+  rc-service wpa_supplicant status
+  wpa_cli -i wlan0 ping
+)
+```
+
+Kiểm tra xem dịch vụ đã chạy và dòng cuối có phải `PONG` không. Nếu không, kiểm tra tên card mạng và `ctrl_interface` trong cấu hình trước khi quét. Không đăng nội dung tệp cấu hình lên mạng vì tệp chứa khóa Wi-Fi.
+
+### Xem, thêm hoặc xóa mạng
+
+> **Có thể mất kết nối SSH:** nếu đang dùng Wi-Fi, hãy chuẩn bị màn hình và bàn phím hoặc kết nối qua Ethernet trước khi xóa mạng hay nạp lại cấu hình. Nhấn Enter ở câu hỏi nạp lại chỉ hoãn áp dụng, **không hoàn tác** thay đổi đã ghi.
+
+Dán cả khối vào terminal **sh hoặc Bash**. Thay vì lưu `wifi.sh`, khối này mở một tiến trình Bash riêng để giữ các câu hỏi tương tác, tự nhả khóa khi thoát và không đổi tùy chọn của shell hiện tại. Mỗi lần chạy chỉ thực hiện một thao tác.
+
+- **2 · Xem** trước để biết các mạng đã lưu trong tệp, kể cả thay đổi chưa nạp. Đây không phải danh sách mạng đang phát sóng.
+- **1 · Thêm**: chờ khoảng 4 giây, chọn số của mạng WPA/WPA2-Personal có tên rồi nhập mật khẩu 8–63 byte. Mật khẩu không hiện khi gõ. Menu bỏ qua mạng ẩn, không thêm trùng tên và chưa kiểm tra được mật khẩu tại bước lưu.
+- **3 · Xóa**: chọn số trong danh sách đã lưu, kiểm tra lại tên rồi nhập `y` để xác nhận. Muốn đổi mật khẩu, xóa mục cũ, **chưa nạp lại**, sau đó chạy lại menu để thêm mạng với mật khẩu mới.
+- **0** hoặc **Enter** ở menu để thoát. Khi đang chọn số mạng, nhấn **Enter** để hủy.
+
+```shell
+bash -c "$(cat <<'WIFI_MENU'
+set +x
+set -euo pipefail
+umask 077
+conf=/etc/wpa_supplicant/wpa_supplicant.conf
+iface=wlan0
+wifi() { wpa_cli -i "$iface" "$@"; }
+fail() { echo "$*" >&2; exit 1; }
+(( EUID == 0 )) || fail 'Cần chạy bằng root.'
+[[ -f $conf && ! -L $conf ]] || fail "Không tìm thấy file cấu hình thông thường: $conf"
+exec 9>"$conf.lock"
+flock -n 9 || fail 'Đang có phiên quản lý WiFi khác.'
+original=$(sha256sum "$conf")
+
+# Đọc cả những mạng đã lưu nhưng chưa nạp vào wpa_supplicant.
+names=() starts=() ends=()
+line_no=0 start=0
+block_re='^[[:space:]]*network[[:space:]]*=[[:space:]]*\{[[:space:]]*(#.*)?$'
+ssid_re='^[[:space:]]*ssid[[:space:]]*=[[:space:]]*(P?".*"|[0-9a-fA-F]+)[[:space:]]*(#.*)?$'
+end_re='^[[:space:]]*\}[[:space:]]*(#.*)?$'
+while IFS= read -r line || [[ -n $line ]]; do
+    ((++line_no))
+    if [[ $line =~ $block_re ]]; then
+        (( start == 0 )) || fail 'Khối network không hợp lệ.'
+        start=$line_no
+        name=''
+    elif (( start )) && [[ $line =~ $ssid_re ]]; then
+        raw=${BASH_REMATCH[1]}
+        case $raw in
+            \"*) name=${raw:1:-1} ;;
+            P\"*) printf -v name '%b' "${raw:2:-1}" ;;
+            *)
+                (( ${#raw} % 2 == 0 )) || fail "SSID hex lỗi ở dòng $line_no."
+                for ((i=0; i<${#raw}; i+=2)); do
+                    printf -v byte '%b' "\\x${raw:i:2}"
+                    name+=$byte
+                done ;;
+        esac
+    elif (( start )) && [[ $line =~ $end_re ]]; then
+        names+=("$name") starts+=("$start") ends+=("$line_no")
+        start=0
+    fi
+done < "$conf"
+(( start == 0 )) || fail 'Khối network chưa đóng.'
+
+show_saved() {
+    ((${#names[@]})) || { echo 'Chưa có WiFi đã lưu.'; exit 0; }
+    echo 'WiFi đã lưu trong cấu hình:'
+    for i in "${!names[@]}"; do
+        printf '%2d) %s\n' "$((i+1))" "${names[i]:-<không có tên>}" | tr -d '\000-\011\013-\037\177'
+    done
+}
+choose() {
+    read -rp 'Chọn số WiFi (Enter để hủy): ' choice || exit 0
+    [[ -n $choice ]] || exit 0
+    [[ $choice =~ ^[1-9][0-9]{0,4}$ ]] && ((choice <= $1)) || fail 'Số không hợp lệ.'
+    index=$((choice-1))
+}
+new_config() {
+    tmp=$(mktemp "$conf.XXXXXX")
+    trap 'rm -f "$tmp"' EXIT
+}
+add_wifi() {
+    echo "Đang quét WiFi trên $iface…"
+    case $(wifi scan) in
+        OK|FAIL-BUSY) ;;
+        *) fail 'Không thể quét. Kiểm tra wpa_supplicant.' ;;
+    esac
+    sleep 4
+    results=$(wifi scan_results)
+    scanned=()
+    while IFS=$'\t' read -r bssid freq signal flags name; do
+        [[ $flags == *-PSK-* && -n $name && $name != *'\x00'* ]] || continue
+        for old in "${scanned[@]}"; do
+            [[ $old != "$name" ]] || continue 2
+        done
+        scanned+=("$name")
+        printf '%2d) %-32s %s dBm\n' "${#scanned[@]}" "$name" "$signal"
+    done <<< "$results"
+    ((${#scanned[@]})) || fail 'Không tìm thấy WiFi WPA/WPA2-Personal có tên.'
+    choose "${#scanned[@]}"
+    name=${scanned[index]}
+    printf -v ssid '%b' "${name//\\\"/\"}"
+    for existing in "${names[@]}"; do
+        [[ $existing != "$ssid" ]] || fail 'WiFi này đã được lưu. Không thêm trùng.'
+    done
+    hex=$(printf %s "$ssid" | od -An -tx1 -v | tr -d ' \n')
+    IFS= read -rsp 'Mật khẩu WiFi: ' password || exit 1
+    echo
+    key=$(printf '%s\n' "$password" | wpa_passphrase "$ssid" | sed -n 's/^[[:space:]]*psk=//p') || fail 'Mật khẩu phải dài 8–63 byte.'
+    unset password
+    [[ $key =~ ^[0-9a-f]{64}$ ]] || fail 'Không tạo được khóa WiFi.'
+    new_config
+    cat "$conf" > "$tmp"
+    if [[ -n $(tail -c 1 "$tmp") ]]; then printf '\n' >> "$tmp"; fi
+    printf 'network={\n    ssid=%s\n    psk=%s\n}\n' "$hex" "$key" >> "$tmp"
+    message='Đã thêm WiFi. Chưa xác minh mật khẩu.'
+}
+delete_wifi() {
+    show_saved
+    choose "${#names[@]}"
+    echo 'Xóa mạng đang dùng có thể làm mất SSH khi nạp lại hoặc khởi động lại.'
+    read -rp "Xóa WiFi số $choice khỏi cấu hình [y/N]? " confirm || exit 0
+    [[ $confirm == [yY] ]] || { echo 'Đã hủy.'; exit 0; }
+    new_config
+    sed "${starts[index]},${ends[index]}d" "$conf" > "$tmp"
+    message='Đã xóa WiFi khỏi cấu hình.'
+}
+
+printf '%s\n' '1) Quét và thêm WiFi' '2) Xem WiFi đã lưu' '3) Xóa WiFi đã lưu' '0) Thoát'
+read -rp 'Chọn chức năng: ' action || exit 0
+case $action in
+    1) add_wifi ;;
+    2) show_saved; exit 0 ;;
+    3) delete_wifi ;;
+    0|'') exit 0 ;;
+    *) fail 'Lựa chọn không hợp lệ.' ;;
+esac
+[[ $(sha256sum "$conf") == "$original" ]] || fail 'Cấu hình vừa thay đổi. Hãy chạy lại.'
+mv "$tmp" "$conf"
+echo "$message"
+read -rp 'Nạp lại ngay? Có thể mất SSH qua WiFi [y/N]: ' reload || exit 0
+if [[ $reload == [yY] ]]; then
+    [[ $(wifi reconfigure) == OK ]] || fail 'Đã lưu nhưng không thể nạp lại cấu hình.'
+    echo 'Đã nạp lại cấu hình.'
+else
+    echo 'Thay đổi sẽ có hiệu lực khi nạp lại cấu hình hoặc khởi động lại.'
+fi
+WIFI_MENU
+)" wifi
+```
+
+### Kiểm tra kết nối sau khi lưu
+
+Chạy lại menu và chọn **2** để đối chiếu danh sách đã lưu. Nếu đã hoãn nạp hoặc menu báo không thể nạp lại, kiểm tra dịch vụ ở bước đầu. Khi đã có đường truy cập dự phòng, chạy `wpa_cli -i wlan0 reconfigure` bằng **sh hoặc Bash** trên Pi. Kết quả `OK` chỉ xác nhận đã nạp cấu hình, không có nghĩa là Pi đã chuyển sang mạng mới.
+
+Sau vài giây, kiểm tra bằng **sh hoặc Bash**:
+
+```shell
+wpa_cli -i wlan0 status | grep -E '^(ssid|wpa_state|ip_address)='
+ip -4 addr show dev wlan0
+ip route show dev wlan0
+```
+
+Đối chiếu `ssid` với mạng muốn dùng và tìm `wpa_state=COMPLETED`. Nếu Pi đã kết nối nhưng chưa truy cập được mạng, kiểm tra địa chỉ IPv4 và đường đi qua `wlan0`. Khi chuyển sang mạng khác, IP tĩnh, gateway và DNS đã đặt ở cách A có thể không còn phù hợp.
